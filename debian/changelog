@@ -1,3 +1,9 @@
+tlp (1.12.0~alpha.0-1) unstable; urgency=medium
+
+  * New upstream version 1.12.0-alpha.0
+
+ -- Thomas Koch <linrunner@gmx.net>  Thu, 19 Nov 2026 14:00:42 +0100
+
 tlp (1.11.0-1) unstable; urgency=medium
 
   * New upstream version 1.11.0
