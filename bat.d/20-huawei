@@ -8,18 +8,16 @@
 
 # --- Hardware Detection
 
-readonly BATDRV_HUAWEI_MD=/sys/devices/platform/huawei-wmi
+readonly BATDRV_HUAWEI_MD=/sys/devices/platform/huawei-wmi/fn_lock_state
+readonly BATDRV_HUAWEI_THRESH=/sys/devices/platform/huawei-wmi/charge_control_thresholds
 
 batdrv_is_huawei () {
-    # check if kernel module loaded
+    # check if kernel module is loaded on matching laptop hardware
     # rc: 0=Huawei, 1=other hardware
-    [ -d $BATDRV_HUAWEI_MD ]
+    [ -f $BATDRV_HUAWEI_MD ]
 }
 
 # --- Plugin API functions
-
-readonly BATDRV_HUAWEI_THRESH="${BATDRV_HUAWEI_MD}/charge_control_thresholds"
-
 
 batdrv_init () {
     # detect hardware and initialize driver
