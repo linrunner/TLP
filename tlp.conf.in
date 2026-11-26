@@ -385,7 +385,7 @@
 
 # Intel GPU power management.
 # Select power profile for the Intel Xe GPU: base, power_saving.
-# Note: requires xe driver.
+# Note: works with i915 and xe driver.
 # Default: base (PRF), power_saving (BAL), power_saving (SAV)
 
 #INTEL_GPU_POWER_PROFILE_ON_PRF=base

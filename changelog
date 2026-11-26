@@ -6,9 +6,16 @@ please refer to: https://linrunner.de/tlp/developers/packaging.html
   * Development version
 
   * Features
+    General:
+    - Fix flock-based locking under mksh/ksh; eliminates "Failed to get lock,
+      continuing anyway." warnings
+    Graphics:
+    - INTEL_GPU_POWER_PROFILE_ON_AC/BAT/SAV: support SLPC with i915 driver
 
   * Bugfixes
-
+    Battery Care:
+    - ASUS laptops and Huawei MateBooks: prevent accidental activation
+      of plugins on the wrong hardware (Issue #916)
 
 +++ 1.11.0 --- 12.11.2026 +++
 
