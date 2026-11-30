@@ -9,6 +9,9 @@ please refer to: https://linrunner.de/tlp/developers/packaging.html
     General:
     - Fix flock-based locking under mksh/ksh; eliminates "Failed to get lock,
       continuing anyway." warnings
+    Battery Care:
+    - New plugin for laptops based on Uniwill barebones (e.g. SLIMBOOK)
+      using the uniwill-laptop driver: stop threshold
     Graphics:
     - INTEL_GPU_POWER_PROFILE_ON_AC/BAT/SAV: support SLPC with i915 driver
 
