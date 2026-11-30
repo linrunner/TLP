@@ -1,5 +1,5 @@
 #!/usr/bin/env clitest
-# Test charge thresholds for non-ThinkPads (simulated) - Part 2: Macbook..Toshiba
+# Test charge thresholds for non-ThinkPads (simulated) - Part 2: Macbook..Uniwill
 # Requirements:
 # * Hardware: non-legacy ThinkPad
 # Copyright (c) 2026 Thomas Koch <linrunner at gmx.net>.
@@ -476,6 +476,90 @@ $ #
 $ # --- tlp-stat
 $ sudo tlp-stat -b -- X_SIMULATE_BC_PLUGIN=toshiba | grep -E 'BAT0/charge_control'
 /sys/class/power_supply/BAT0/charge_control_end_threshold   =    100 [%]
+$ #
+$ # +++ Uniwill ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+$ #
+$ # --- initialize
+$ sudo tlp start -- START_CHARGE_THRESH_BAT0="60" STOP_CHARGE_THRESH_BAT0="100" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ #
+$ # --- tlp start
+$ sudo tlp start -- X_SIMULATE_BC_PLUGIN=uniwill START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ sudo tlp start -- X_SIMULATE_BC_PLUGIN=uniwill START_CHARGE_THRESH_BAT0="60" STOP_CHARGE_THRESH_BAT0="100" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ sudo tlp start -- X_SIMULATE_BC_PLUGIN=uniwill START_CHARGE_THRESH_BAT0="0" STOP_CHARGE_THRESH_BAT0="0" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="0": not specified, invalid or out of range (1..100). Battery skipped.
+TLP started
+$ sudo tlp start -- X_SIMULATE_BC_PLUGIN=uniwill START_CHARGE_THRESH_BAT0="0" STOP_CHARGE_THRESH_BAT0="101" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="101": not specified, invalid or out of range (1..100). Battery skipped.
+TLP started
+$ sudo tlp start -- X_SIMULATE_BC_PLUGIN=uniwill START_CHARGE_THRESH_BAT0="95" STOP_CHARGE_THRESH_BAT0="86" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ sudo tlp start -- X_SIMULATE_BC_PLUGIN=uniwill START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ sudo tlp start -- X_SIMULATE_BC_PLUGIN=uniwill NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF" 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ #
+$ # --- tlp setcharge w/o arguments
+$ sudo tlp setcharge -- X_SIMULATE_BC_PLUGIN=uniwill START_CHARGE_THRESH_BAT0="60" STOP_CHARGE_THRESH_BAT0="100"
+Setting temporary charge threshold for BAT0:
+  stop  = 100 (no change)
+$ sudo tlp setcharge -- X_SIMULATE_BC_PLUGIN=uniwill START_CHARGE_THRESH_BAT0="0" STOP_CHARGE_THRESH_BAT0="0"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="0": not specified, invalid or out of range (1..100). Aborted.
+$ sudo tlp setcharge -- X_SIMULATE_BC_PLUGIN=uniwill START_CHARGE_THRESH_BAT0="0" STOP_CHARGE_THRESH_BAT0="101"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="101": not specified, invalid or out of range (1..100). Aborted.
+$ sudo tlp setcharge -- X_SIMULATE_BC_PLUGIN=uniwill START_CHARGE_THRESH_BAT0="ABCDE" STOP_CHARGE_THRESH_BAT0="XYZZY"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="XYZZY": not specified, invalid or out of range (1..100). Aborted.
+$ sudo tlp setcharge -- X_SIMULATE_BC_PLUGIN=uniwill START_CHARGE_THRESH_BAT0="95" STOP_CHARGE_THRESH_BAT0="80" X_SOC_CHECK=0
+Setting temporary charge threshold for BAT0:
+  stop  =  80
+$ sudo tlp setcharge -- X_SIMULATE_BC_PLUGIN=uniwill START_CHARGE_THRESH_BAT0="95" STOP_CHARGE_THRESH_BAT0="80" X_SOC_CHECK=0
+Setting temporary charge threshold for BAT0:
+  stop  =  80 (no change)
+$ sudo tlp setcharge -- X_SIMULATE_BC_PLUGIN=uniwill START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF"
+Setting temporary charge threshold for BAT0:
+  stop  = 100
+$ sudo tlp setcharge -- X_SIMULATE_BC_PLUGIN=uniwill NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF"
+Error: charge thresholds are not available; run 'tlp-stat -b' to find out why.
+$ #
+$ # --- tlp setcharge w/ arguments
+$ sudo tlp setcharge 60 100 -- X_SIMULATE_BC_PLUGIN=uniwill
+Setting temporary charge threshold for BAT0:
+  stop  = 100 (no change)
+$ sudo tlp setcharge 0 0 -- X_SIMULATE_BC_PLUGIN=uniwill
+Error: stop charge threshold (0) for BAT0 is not specified, invalid or out of range (1..100). Aborted.
+$ sudo tlp setcharge 0 101 -- X_SIMULATE_BC_PLUGIN=uniwill
+Error: stop charge threshold (101) for BAT0 is not specified, invalid or out of range (1..100). Aborted.
+$ sudo tlp setcharge 0 XYZZY -- X_SIMULATE_BC_PLUGIN=uniwill
+Error: stop charge threshold (XYZZY) for BAT0 is not specified, invalid or out of range (1..100). Aborted.
+$ sudo tlp setcharge 95 66 -- X_SIMULATE_BC_PLUGIN=uniwill X_SOC_CHECK=0
+Setting temporary charge threshold for BAT0:
+  stop  =  66
+$ sudo tlp setcharge 95 66 -- X_SIMULATE_BC_PLUGIN=uniwill X_SOC_CHECK=0
+Setting temporary charge threshold for BAT0:
+  stop  =  66 (no change)
+$ sudo tlp setcharge 95 60 -- X_SIMULATE_BC_PLUGIN=uniwill X_SIMULATE_THRESH_STOP="100" X_SOC_CHECK=0
+Setting temporary charge threshold for BAT0:
+  stop  =  60
+$ sudo tlp setcharge 95 60 -- X_SIMULATE_BC_PLUGIN=uniwill X_SIMULATE_THRESH_READERR=1 X_SOC_CHECK=0
+Error: could not read current stop charge threshold for BAT0. Aborted.
+$ sudo tlp setcharge DEF DEF -- X_SIMULATE_BC_PLUGIN=uniwill
+Setting temporary charge threshold for BAT0:
+  stop  = 100
+$ sudo tlp setcharge BAT2 -- X_SIMULATE_BC_PLUGIN=uniwill
+Error: battery BAT2 not present.
+$ sudo tlp setcharge 0 3 BAT2 -- X_SIMULATE_BC_PLUGIN=uniwill
+Error: battery BAT2 not present.
+$ #
+$ # --- tlp-stat
+$ sudo tlp-stat -b -- X_SIMULATE_BC_PLUGIN=uniwill | grep -E "^Plugin|natacpi"
+Plugin: uniwill
+* natacpi (uniwill_laptop) = active (charge threshold)
+$ sudo tlp-stat -b -- X_SIMULATE_BC_PLUGIN=uniwill | grep "BAT0/charge_control_end_threshold"
+/sys/class/power_supply/BAT0/charge_control_end_threshold   =    100 [%]
+$ sudo tlp-stat -b -- X_SIMULATE_BC_PLUGIN=uniwill X_SIMULATE_THRESH_READERR=1 | grep "BAT0/charge_control_end_threshold"
+/sys/class/power_supply/BAT0/charge_control_end_threshold   = (no data) [%]
 $ #
 $ # --- Reset test machine to configured thresholds
 $ sudo tlp setcharge BAT0  > /dev/null 2>&1
