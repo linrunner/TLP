@@ -20,6 +20,7 @@ run_clitest "$spath/charge-thresholds_simulate2"
 "$spath/test-bc_dell-simulate.sh"
 "$spath/test-bc_lenovo-simulate.sh"
 "$spath/test-bc_tuxedo-simulate.sh"
+"$spath/test-bc_uniwill-simulate.sh"
 
 print_report
 reset_threshold_trap
