@@ -1,11 +1,10 @@
 #!/bin/sh
-# 72-uniwill - Battery Plugin for laptops based on Uniwill barebones
-# (e.g. SLIMBOOK) w/ uniwill-laptop driver, Linux 6.19 or higher
+# 72-uniwill - Battery Plugin for laptops based on Uniwill barebones, e.g. SLIMBOOK, XMG, Avell
 #
-# Kernel interface:
+# Requires the uniwill_laptop module as of Linux 6.19 providing the following sysfs node:
 # * /sys/class/power_supply/BAT0/charge_control_end_threshold: 1..100(default)
-#   (only exposed by the driver for models where the charge limit is known to work;
-#   models using charging profiles instead are left to other plugins)
+# This is only exposed by the driver for models where the charge limit is known to work;
+# models using charging profiles instead are left to other plugins.
 #
 # Copyright (c) 2026 Thomas Koch <linrunner at gmx.net> and others.
 # SPDX-License-Identifier: GPL-2.0-or-later
@@ -196,8 +195,8 @@ batdrv_read_threshold () {
     # $2: 0=api/1=tlp-stat output
     # global params: $_batdrv_plugin, $_bm_thresh, $_bf_stop
     # out:
-    # - api: 0..100/"" on error
-    # - tlp-stat: 0..100/"(not available)" on error
+    # - api: 1..100/"" on error
+    # - tlp-stat: 1..100/"(no data)" on read error/"(not available)" if no api
     # rc: 0=ok/4=read error/255=no api
     # prerequisite: batdrv_init(), batdrv_select_battery()
 
