@@ -153,6 +153,16 @@ batdrv_init () {
         return 2
     fi
 
+    # Tuxedo also sells models based on Uniwill barebones (ACPI device INOU0000);
+    # without the Clevo thresholds and with the mainline uniwill-laptop driver
+    # bound, leave them to the uniwill plugin. tuxedo-drivers blacklists
+    # uniwill-laptop, so with tuxedo-drivers installed the tuxedo plugin remains.
+    if [ "$_natacpi" != "0" ] && [ "$_batdrv_sim" = "0" ] \
+        && [ -d /sys/bus/platform/drivers/uniwill/INOU0000:00 ]; then
+        echo_debug "bat" "batdrv_init.${_batdrv_plugin}.uniwill_chassis"
+        return 1
+    fi
+
     # simulate incompatibilities
     if [ "$X_SIMULATE_MODEL_INCOMPAT" = "1" ]; then
         _bm_thresh="none"
