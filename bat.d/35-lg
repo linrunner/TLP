@@ -302,7 +302,7 @@ batdrv_write_thresholds () {
     local rc=0
     if [ "$old_stop" != "$new_stop" ]; then
         # new threshold differs from effective one --> write it
-        if write_sysf "$new_stop" "$_bf_stop"; then
+        if write_thresh_sysf "$new_stop" "$_bf_stop"; then
             if [ "$(read_sysf "$_bf_stop")" != "$new_stop" ]; then
                 #  write discarded by kernel or firmware
                 rc=6

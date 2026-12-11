@@ -30,6 +30,28 @@ readonly BATDRV_RESUME_THRESHOLDS="asus huawei lenovo lg"
 # ----------------------------------------------------------------------------
 # Operational functions
 
+write_thresh_sysf () { #
+    # write string to a threshold sysfile
+    # $1: target string
+    # $2: sysfile
+    # rc: 0=ok/1=write error
+
+    write_sysf "$1" "$2" || return 1
+
+    # ThinkPad P14s Gen 2 AMD occasionally returns an earlier written value
+    # when reading charge_control_end_threshold after a write operation.
+    # While this is not a problem in normal use cases, it becomes an issue
+    # during automated testing where thresholds are set repeatedly in rapid
+    # succession. All the more so because plugins for non-ThinkPads are also
+    # tested in simulation mode.
+    # Workaround: wait for a guardtime after writing before performing any
+    # further read/write operations. X_THRESH_GUARDTIME is defined by the
+    # unit-test scripts.
+    [ -n "$X_THRESH_GUARDTIME" ] && sleep "$X_THRESH_GUARDTIME"
+
+    return 0
+}
+
 init_batteries_thresholds () {
     # apply thresholds from configuration to all batteries
     # optional depending on active plugin when specified in $1

@@ -311,7 +311,7 @@ batdrv_write_thresholds () {
     local rc=0
     if [ "$old_stop" != "$new_stop" ]; then
         # new threshold differs from effective one --> write it
-        if [ "$X_SIMULATE_THRESH_WRITEERR" = "1" ] || ! write_sysf "$new_stop" "$_bf_stop"; then
+        if [ "$X_SIMULATE_THRESH_WRITEERR" = "1" ] || ! write_thresh_sysf "$new_stop" "$_bf_stop"; then
             # write error
             rc=5
         fi
