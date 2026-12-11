@@ -6,6 +6,11 @@ please refer to: https://linrunner.de/tlp/developers/packaging.html
   * Development version
 
   * Features
+    Battery Care:
+    - Uniwill-based laptops (sold e.g. by Slimbook, Tuxedo, XMG) supported
+      by the uniwill_laptop driver as of kernel 7.2: stop threshold.
+      Note: Clevo-based Tuxedo models will remain supported by the tuxedo
+      plugin.
     General:
     - Fix flock-based locking under mksh/ksh; eliminates "Failed to get lock,
       continuing anyway." warnings
