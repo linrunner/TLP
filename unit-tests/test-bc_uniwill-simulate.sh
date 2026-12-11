@@ -26,13 +26,13 @@ else
     exit 1
 fi
 
-export xinc="X_SIMULATE_BC_PLUGIN=uniwill"
+export bdrv="X_SIMULATE_BC_PLUGIN=uniwill"
 sudo tlp setcharge 50 100 ${bata} > /dev/null 2>&1 # preset start threshold for simulation
-echo "        # bata=${bata} batb=${batb}" 1>&2
+# shellcheck disable=SC2154
+echo "        # ${gtim} ${bdrv} bata=${bata} batb=${batb}" 1>&2
 run_clitest "$spath/charge-thresholds_uniwill"
 
 # reset test machine to configured thresholds
-sleep "$VWRITE_SLEEP"
 sudo tlp setcharge ${bata}  > /dev/null 2>&1 # reset test machine to configured thresholds
 
 print_report

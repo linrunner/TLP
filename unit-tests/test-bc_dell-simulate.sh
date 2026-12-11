@@ -11,12 +11,12 @@ cache_root_cred
 set_threshold_trap
 start_report
 
-export xinc="X_SIMULATE_BC_PLUGIN=dell"
-echo "        # xinc=${xinc}" 1>&2
+export bdrv="X_SIMULATE_BC_PLUGIN=dell"
+# shellcheck disable=SC2154
+echo "        # ${gtim} ${bdrv}" 1>&2
 run_clitest "$spath/charge-thresholds_dell" "" "$1"
 
 # reset test machine to configured thresholds
-sleep "$VWRITE_SLEEP"
 sudo tlp setcharge BAT0  > /dev/null 2>&1
 
 print_report

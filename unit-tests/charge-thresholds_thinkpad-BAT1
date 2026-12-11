@@ -11,57 +11,57 @@
 $ # +++ ThinkPad (BAT1) +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 $ #
 $ # --- tlp start
-$ sudo tlp start -- START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
 TLP started
-$ sudo tlp start -- START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1="61" STOP_CHARGE_THRESH_BAT1="100" 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1="61" STOP_CHARGE_THRESH_BAT1="100" 2>&1 | sed -r "s/(TLP started).*/\1/"
 TLP started
-$ sudo tlp start -- START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1="100" STOP_CHARGE_THRESH_BAT1="100" 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1="100" STOP_CHARGE_THRESH_BAT1="100" 2>&1 | sed -r "s/(TLP started).*/\1/"
 Error in configuration at START_CHARGE_THRESH_BAT1="100": not specified, invalid or out of range (0..99). Battery skipped.
 TLP started
-$ sudo tlp start -- START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1="0" STOP_CHARGE_THRESH_BAT1="0" 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1="0" STOP_CHARGE_THRESH_BAT1="0" 2>&1 | sed -r "s/(TLP started).*/\1/"
 Error in configuration at STOP_CHARGE_THRESH_BAT1="0": not specified, invalid or out of range (1..100). Battery skipped.
 TLP started
-$ sudo tlp start -- START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1="0" STOP_CHARGE_THRESH_BAT1="101" 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1="0" STOP_CHARGE_THRESH_BAT1="101" 2>&1 | sed -r "s/(TLP started).*/\1/"
 Error in configuration at STOP_CHARGE_THRESH_BAT1="101": not specified, invalid or out of range (1..100). Battery skipped.
 TLP started
-$ sudo tlp start -- START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1="97" STOP_CHARGE_THRESH_BAT1="97" 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1="97" STOP_CHARGE_THRESH_BAT1="97" 2>&1 | sed -r "s/(TLP started).*/\1/"
 Error in configuration: START_CHARGE_THRESH_BAT1 >= STOP_CHARGE_THRESH_BAT1. Battery skipped.
 TLP started
-$ sudo tlp start -- START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1="95" STOP_CHARGE_THRESH_BAT1="96" 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1="95" STOP_CHARGE_THRESH_BAT1="96" 2>&1 | sed -r "s/(TLP started).*/\1/"
 TLP started
-$ sudo tlp start -- START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1="DEF" STOP_CHARGE_THRESH_BAT1="DEF" 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1="DEF" STOP_CHARGE_THRESH_BAT1="DEF" 2>&1 | sed -r "s/(TLP started).*/\1/"
 TLP started
 $ #
 $ # --- tlp setcharge w/o arguments
-$ sudo tlp setcharge BAT1 -- X_SOC_CHECK=0 START_CHARGE_THRESH_BAT1="60" STOP_CHARGE_THRESH_BAT1="100" X_SOC_CHECK=0
+$ sudo tlp setcharge BAT1 -- ${gtim} X_SOC_CHECK=0 START_CHARGE_THRESH_BAT1="60" STOP_CHARGE_THRESH_BAT1="100" X_SOC_CHECK=0
 Setting temporary charge thresholds for battery BAT1:
   start =  60
   stop  = 100 (no change)
-$ sudo tlp setcharge BAT1 -- START_CHARGE_THRESH_BAT1="100" STOP_CHARGE_THRESH_BAT1="100"
+$ sudo tlp setcharge BAT1 -- ${gtim} START_CHARGE_THRESH_BAT1="100" STOP_CHARGE_THRESH_BAT1="100"
 Error in configuration at START_CHARGE_THRESH_BAT1="100": not specified, invalid or out of range (0..99). Aborted.
-$ sudo tlp setcharge BAT1 -- START_CHARGE_THRESH_BAT1="0" STOP_CHARGE_THRESH_BAT1="0"
+$ sudo tlp setcharge BAT1 -- ${gtim} START_CHARGE_THRESH_BAT1="0" STOP_CHARGE_THRESH_BAT1="0"
 Error in configuration at STOP_CHARGE_THRESH_BAT1="0": not specified, invalid or out of range (1..100). Aborted.
-$ sudo tlp setcharge BAT1 -- START_CHARGE_THRESH_BAT1="0" STOP_CHARGE_THRESH_BAT1="101"
+$ sudo tlp setcharge BAT1 -- ${gtim} START_CHARGE_THRESH_BAT1="0" STOP_CHARGE_THRESH_BAT1="101"
 Error in configuration at STOP_CHARGE_THRESH_BAT1="101": not specified, invalid or out of range (1..100). Aborted.
-$ sudo tlp setcharge BAT1 -- START_CHARGE_THRESH_BAT1="97" STOP_CHARGE_THRESH_BAT1="97"
+$ sudo tlp setcharge BAT1 -- ${gtim} START_CHARGE_THRESH_BAT1="97" STOP_CHARGE_THRESH_BAT1="97"
 Error in configuration: START_CHARGE_THRESH_BAT1 >= STOP_CHARGE_THRESH_BAT1. Aborted.
-$ sudo tlp setcharge BAT1 -- X_SOC_CHECK=0 START_CHARGE_THRESH_BAT1="95" STOP_CHARGE_THRESH_BAT1="96"
+$ sudo tlp setcharge BAT1 -- ${gtim} X_SOC_CHECK=0 START_CHARGE_THRESH_BAT1="95" STOP_CHARGE_THRESH_BAT1="96"
 Setting temporary charge thresholds for battery BAT1:
   start =  95
   stop  =  96
-$ sudo tlp setcharge BAT1 -- X_SOC_CHECK=0 START_CHARGE_THRESH_BAT1="95" STOP_CHARGE_THRESH_BAT1="96"
+$ sudo tlp setcharge BAT1 -- ${gtim} X_SOC_CHECK=0 START_CHARGE_THRESH_BAT1="95" STOP_CHARGE_THRESH_BAT1="96"
 Setting temporary charge thresholds for battery BAT1:
   start =  95 (no change)
   stop  =  96 (no change)
-$ sudo tlp setcharge BAT1 -- X_SOC_CHECK=0 START_CHARGE_THRESH_BAT1="DEF" STOP_CHARGE_THRESH_BAT1="DEF"
+$ sudo tlp setcharge BAT1 -- ${gtim} X_SOC_CHECK=0 START_CHARGE_THRESH_BAT1="DEF" STOP_CHARGE_THRESH_BAT1="DEF"
 Setting temporary charge thresholds for battery BAT1:
   stop  = 100
   start =  96
-$ sudo tlp setcharge BAT1 -- NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF"
+$ sudo tlp setcharge BAT1 -- ${gtim} NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF"
 Error: charge thresholds are not available; run 'tlp-stat -b' to find out why.
 $ #
 $ # --- tlp setcharge w/ arguments
-$ sudo tlp setcharge 60 100 BAT1 -- X_SOC_CHECK=0
+$ sudo tlp setcharge 60 100 BAT1 -- ${gtim} X_SOC_CHECK=0
 Setting temporary charge thresholds for battery BAT1:
   start =  60
   stop  = 100 (no change)
@@ -77,17 +77,17 @@ $ sudo tlp setcharge 0 XYZZY BAT1
 Error: stop charge threshold (XYZZY) for battery BAT1 is not specified, invalid or out of range (1..100). Aborted.
 $ sudo tlp setcharge 97 97 BAT1
 Error: start threshold >= stop threshold for battery BAT1. Aborted.
-$ sudo tlp setcharge 95 96 BAT1 -- X_SOC_CHECK=0
+$ sudo tlp setcharge 95 96 BAT1 -- ${gtim} X_SOC_CHECK=0
 Setting temporary charge thresholds for battery BAT1:
   start =  95
   stop  =  96
-$ sudo tlp setcharge 95 96 BAT1 -- X_SIMULATE_THRESH_READERR="1"
+$ sudo tlp setcharge 95 96 BAT1 -- ${gtim} X_SIMULATE_THRESH_READERR="1"
 Error: could not read current charge threshold(s) for battery BAT1. Aborted.
-$ sudo tlp setcharge 95 96 BAT1 -- X_SOC_CHECK=0 X_SIMULATE_THRESH_START="60" X_SIMULATE_THRESH_STOP="100"
+$ sudo tlp setcharge 95 96 BAT1 -- ${gtim} X_SOC_CHECK=0 X_SIMULATE_THRESH_START="60" X_SIMULATE_THRESH_STOP="100"
 Setting temporary charge thresholds for battery BAT1:
   start =  95
   stop  =  96
-$ sudo tlp setcharge 95 96 BAT1 -- X_SOC_CHECK=0
+$ sudo tlp setcharge 95 96 BAT1 -- ${gtim} X_SOC_CHECK=0
 Setting temporary charge thresholds for battery BAT1:
   start =  95 (no change)
   stop  =  96 (no change)
@@ -95,7 +95,7 @@ $ sudo tlp setcharge DEF DEF BAT1
 Setting temporary charge thresholds for battery BAT1:
   stop  = 100
   start =  96
-$ sudo tlp setcharge 61 91 BAT1 -- X_SOC_CHECK=0
+$ sudo tlp setcharge 61 91 BAT1 -- ${gtim} X_SOC_CHECK=0
 Setting temporary charge thresholds for battery BAT1:
   start =  61
   stop  =  91
@@ -110,7 +110,7 @@ $ sudo tlp-stat -b | grep -E 'BAT1/charge_(control|behaviour)'
 /sys/class/power_supply/BAT1/charge_control_start_threshold =     61 [%]
 /sys/class/power_supply/BAT1/charge_control_end_threshold   =     91 [%]
 /sys/class/power_supply/BAT1/charge_behaviour               = [auto] inhibit-charge force-discharge
-$ sudo tlp-stat -b -- X_SIMULATE_THRESH_READERR=1 | grep -E 'BAT1/charge_(control|behaviour)'
+$ sudo tlp-stat -b -- ${gtim} X_SIMULATE_THRESH_READERR=1 | grep -E 'BAT1/charge_(control|behaviour)'
 /sys/class/power_supply/BAT1/charge_control_start_threshold = (not available) [%]
 /sys/class/power_supply/BAT1/charge_control_end_threshold   = (not available) [%]
 /sys/class/power_supply/BAT1/charge_behaviour               = [auto] inhibit-charge force-discharge

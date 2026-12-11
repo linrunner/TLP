@@ -26,12 +26,12 @@ else
     exit 1
 fi
 
-export xinc="X_SIMULATE_BC_PLUGIN=tuxedo X_SIMULATE_BC_KMOD=thinkpad_acpi"
-echo "        # xinc=${xinc} bata=${bata} batb=${batb}" 1>&2
+export bdrv="X_SIMULATE_BC_PLUGIN=tuxedo X_SIMULATE_BC_KMOD=thinkpad_acpi"
+# shellcheck disable=SC2154
+echo "        # ${gtim} {bdrv} bata=${bata} batb=${batb}" 1>&2
 run_clitest "$spath/charge-thresholds_tuxedo"
 
 # reset test machine to configured thresholds
-sleep "$VWRITE_SLEEP"
 sudo tlp setcharge ${bata}  > /dev/null 2>&1
 
 print_report

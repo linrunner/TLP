@@ -33,8 +33,8 @@ readonly PP_NONE=255
 readonly LASTPWR='/run/tlp/last_pwr'
 readonly MANUALMODE='/run/tlp/manual_mode'
 
-# workaround: mitigate void threshold writes
-export VWRITE_SLEEP=2
+# workaround: wait secs after stop threshold writes
+export gtim="${gtim:-X_THRESH_GUARDTIME=2.5}"
 
 # ----------------------------------------------------------------------------
 # Functions
@@ -282,11 +282,9 @@ threshold_trap () {
     # Reset test machine to configured thresholds
     printf " Test cancelled. Restoring configured thresholds ...\n" 1>&2
     if cat /sys/class/power_supply/BAT0/charge_control_end_threshold > /dev/null 2>&1; then
-        sleep $VWRITE_SLEEP
         sudo tlp setcharge BAT0  > /dev/null 2>&1
     fi
     if cat /sys/class/power_supply/BAT1/charge_control_end_threshold > /dev/null 2>&1; then
-        sleep $VWRITE_SLEEP
         sudo tlp setcharge BAT1  > /dev/null 2>&1
     fi
     exit 1

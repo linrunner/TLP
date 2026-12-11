@@ -9,124 +9,120 @@
 $ # +++ Dell laptops +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 $ #
 $ # --- tlp start
-$ sudo tlp start -- ${xinc} START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
 TLP started
-$ sudo tlp start -- ${xinc} START_CHARGE_THRESH_BAT0="60" STOP_CHARGE_THRESH_BAT0="100" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="60" STOP_CHARGE_THRESH_BAT0="100" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
 TLP started
-$ sudo tlp start -- ${xinc} X_SIMULATE_THRESH_LOCKEDBIOS=1 START_CHARGE_THRESH_BAT0="60" STOP_CHARGE_THRESH_BAT0="100" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} ${bdrv} X_SIMULATE_THRESH_LOCKEDBIOS=1 START_CHARGE_THRESH_BAT0="60" STOP_CHARGE_THRESH_BAT0="100" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
 Error: failed to set 'Custom' charge type for battery BAT0. Battery skipped.
 Remove the BIOS Admin password to allow the thresholds to be set.
 TLP started
-$ sudo tlp start -- ${xinc} START_CHARGE_THRESH_BAT0="100" STOP_CHARGE_THRESH_BAT0="100" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="100" STOP_CHARGE_THRESH_BAT0="100" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
 Error in configuration at START_CHARGE_THRESH_BAT0="100": not specified, invalid or out of range (50..95). Battery skipped.
 TLP started
-$ sudo tlp start -- ${xinc} START_CHARGE_THRESH_BAT0="50" STOP_CHARGE_THRESH_BAT0="0" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="50" STOP_CHARGE_THRESH_BAT0="0" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
 Error in configuration at STOP_CHARGE_THRESH_BAT0="0": not specified, invalid or out of range (55..100). Battery skipped.
 TLP started
-$ sudo tlp start -- ${xinc} START_CHARGE_THRESH_BAT0="50" STOP_CHARGE_THRESH_BAT0="101" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="50" STOP_CHARGE_THRESH_BAT0="101" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
 Error in configuration at STOP_CHARGE_THRESH_BAT0="101": not specified, invalid or out of range (55..100). Battery skipped.
 TLP started
-$ sudo tlp start -- ${xinc} START_CHARGE_THRESH_BAT0="90" STOP_CHARGE_THRESH_BAT0="91" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="90" STOP_CHARGE_THRESH_BAT0="91" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
 Error in configuration: START_CHARGE_THRESH_BAT0 > STOP_CHARGE_THRESH_BAT0 - 5. Battery skipped.
 TLP started
-$ sudo tlp start -- ${xinc} START_CHARGE_THRESH_BAT0="90" STOP_CHARGE_THRESH_BAT0="95" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="90" STOP_CHARGE_THRESH_BAT0="95" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
 TLP started
-$ [ -n "${xinc}" ] && [ -n "$VWRITE_SLEEP" ] && sleep "$VWRITE_SLEEP" # workaround: mitigate void writes (in simulation)
-$ sudo tlp start -- ${xinc} START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
 TLP started
-$ sudo tlp start -- ${xinc} NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF" 2>&1 | sed -r "s/(TLP started).*/\1/"
+$ sudo tlp start -- ${gtim} ${bdrv} NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF" 2>&1 | sed -r "s/(TLP started).*/\1/"
 TLP started
 $ #
 $ # --- tlp setcharge w/o arguments
-$ [ -n "${xinc}" ] && [ -n "$VWRITE_SLEEP" ] && sleep "$VWRITE_SLEEP" # workaround: mitigate void writes (in simulation)
-$ sudo tlp setcharge -- ${xinc} START_CHARGE_THRESH_BAT0="60" STOP_CHARGE_THRESH_BAT0="100" X_SOC_CHECK=0
+$ sudo tlp setcharge -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="60" STOP_CHARGE_THRESH_BAT0="100" X_SOC_CHECK=0
 Setting temporary charge thresholds for battery BAT0:
   start =  60
   stop  = 100 (no change)
-$ sudo tlp setcharge -- ${xinc} X_SIMULATE_THRESH_LOCKEDBIOS=1 START_CHARGE_THRESH_BAT0="60" STOP_CHARGE_THRESH_BAT0="100" X_SOC_CHECK=0
+$ sudo tlp setcharge -- ${gtim} ${bdrv} X_SIMULATE_THRESH_LOCKEDBIOS=1 START_CHARGE_THRESH_BAT0="60" STOP_CHARGE_THRESH_BAT0="100" X_SOC_CHECK=0
 Setting temporary charge thresholds for battery BAT0:
 Error: failed to set 'Custom' charge type for battery BAT0. Aborted.
 Remove the BIOS Admin password to allow the thresholds to be set.
-$ sudo tlp setcharge -- ${xinc} START_CHARGE_THRESH_BAT0="100" STOP_CHARGE_THRESH_BAT0="100"
+$ sudo tlp setcharge -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="100" STOP_CHARGE_THRESH_BAT0="100"
 Error in configuration at START_CHARGE_THRESH_BAT0="100": not specified, invalid or out of range (50..95). Aborted.
-$ sudo tlp setcharge -- ${xinc} START_CHARGE_THRESH_BAT0="50" STOP_CHARGE_THRESH_BAT0="0"
+$ sudo tlp setcharge -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="50" STOP_CHARGE_THRESH_BAT0="0"
 Error in configuration at STOP_CHARGE_THRESH_BAT0="0": not specified, invalid or out of range (55..100). Aborted.
-$ sudo tlp setcharge -- ${xinc} START_CHARGE_THRESH_BAT0="50" STOP_CHARGE_THRESH_BAT0="101"
+$ sudo tlp setcharge -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="50" STOP_CHARGE_THRESH_BAT0="101"
 Error in configuration at STOP_CHARGE_THRESH_BAT0="101": not specified, invalid or out of range (55..100). Aborted.
-$ sudo tlp setcharge -- ${xinc} START_CHARGE_THRESH_BAT0="90" STOP_CHARGE_THRESH_BAT0="91"
+$ sudo tlp setcharge -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="90" STOP_CHARGE_THRESH_BAT0="91"
 Error in configuration: START_CHARGE_THRESH_BAT0 > STOP_CHARGE_THRESH_BAT0 - 5. Aborted.
-$ sudo tlp setcharge -- ${xinc} START_CHARGE_THRESH_BAT0="90" STOP_CHARGE_THRESH_BAT0="95"
+$ sudo tlp setcharge -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="90" STOP_CHARGE_THRESH_BAT0="95"
 Setting temporary charge thresholds for battery BAT0:
   start =  90
   stop  =  95
-$ sudo tlp setcharge -- ${xinc} START_CHARGE_THRESH_BAT0="90" STOP_CHARGE_THRESH_BAT0="95"
+$ sudo tlp setcharge -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="90" STOP_CHARGE_THRESH_BAT0="95"
 Setting temporary charge thresholds for battery BAT0:
   start =  90 (no change)
   stop  =  95 (no change)
-$ sudo tlp setcharge -- ${xinc} START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF"
+$ sudo tlp setcharge -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF"
 Setting temporary charge thresholds for battery BAT0:
   stop  = 100
   start =  95
-$ sudo tlp setcharge -- ${xinc} NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF"
+$ sudo tlp setcharge -- ${gtim} ${bdrv} NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF"
 Error: charge thresholds are not available; run 'tlp-stat -b' to find out why.
 $ #
 $ # --- tlp setcharge w/ arguments
-$ sudo tlp setcharge 60 100 -- ${xinc} X_SOC_CHECK=0
+$ sudo tlp setcharge 60 100 -- ${gtim} ${bdrv} X_SOC_CHECK=0
 Setting temporary charge thresholds for battery BAT0:
   start =  60
   stop  = 100 (no change)
-$ sudo tlp setcharge 61 99 -- ${xinc} X_SIMULATE_THRESH_WRITEERR=1 X_SOC_CHECK=0
+$ sudo tlp setcharge 61 99 -- ${gtim} ${bdrv} X_SIMULATE_THRESH_WRITEERR=1 X_SOC_CHECK=0
 Setting temporary charge thresholds for battery BAT0:
   start =  61 (Error: write failed)
   stop  =  99 (Error: write failed)
 Remove the BIOS Admin password to allow the thresholds to be set.
-$ sudo tlp setcharge 100 100 -- ${xinc}
+$ sudo tlp setcharge 100 100 -- ${gtim} ${bdrv}
 Error: start charge threshold (100) for battery BAT0 is not specified, invalid or out of range (50..95). Aborted.
-$ sudo tlp setcharge 50 0 -- ${xinc}
+$ sudo tlp setcharge 50 0 -- ${gtim} ${bdrv}
 Error: stop charge threshold (0) for battery BAT0 is not specified, invalid or out of range (55..100). Aborted.
-$ sudo tlp setcharge 50 101 -- ${xinc}
+$ sudo tlp setcharge 50 101 -- ${gtim} ${bdrv}
 Error: stop charge threshold (101) for battery BAT0 is not specified, invalid or out of range (55..100). Aborted.
-$ sudo tlp setcharge XYZZY 0 -- ${xinc}
+$ sudo tlp setcharge XYZZY 0 -- ${gtim} ${bdrv}
 Error: start charge threshold (XYZZY) for battery BAT0 is not specified, invalid or out of range (50..95). Aborted.
-$ sudo tlp setcharge 50 XYZZY -- ${xinc}
+$ sudo tlp setcharge 50 XYZZY -- ${gtim} ${bdrv}
 Error: stop charge threshold (XYZZY) for battery BAT0 is not specified, invalid or out of range (55..100). Aborted.
-$ sudo tlp setcharge 90 91 -- ${xinc}
+$ sudo tlp setcharge 90 91 -- ${gtim} ${bdrv}
 Error: start threshold > stop threshold - 5 for battery BAT0. Aborted.
-$ [ -n "${xinc}" ] && [ -n "$VWRITE_SLEEP" ] && sleep "$VWRITE_SLEEP" # workaround: mitigate void writes (in simulation)
-$ sudo tlp setcharge 90 95 -- ${xinc}
+$ sudo tlp setcharge 90 95 -- ${gtim} ${bdrv}
 Setting temporary charge thresholds for battery BAT0:
   start =  90
   stop  =  95
-$ sudo tlp setcharge 90 95 -- ${xinc} X_SIMULATE_THRESH_READERR="1"
+$ sudo tlp setcharge 90 95 -- ${gtim} ${bdrv} X_SIMULATE_THRESH_READERR="1"
 Error: could not read current charge threshold(s) for battery BAT0. Aborted.
-$ [ -n "${xinc}" ] && [ -n "$VWRITE_SLEEP" ] && sleep "$VWRITE_SLEEP" # workaround: mitigate void writes (in simulation)
-$ sudo tlp setcharge 90 95 -- ${xinc} X_SIMULATE_THRESH_START="60" X_SIMULATE_THRESH_STOP="100"
+$ sudo tlp setcharge 90 95 -- ${gtim} ${bdrv} X_SIMULATE_THRESH_START="60" X_SIMULATE_THRESH_STOP="100"
 Setting temporary charge thresholds for battery BAT0:
   start =  90
   stop  =  95
-$ sudo tlp setcharge 90 95 -- ${xinc}
+$ sudo tlp setcharge 90 95 -- ${gtim} ${bdrv}
 Setting temporary charge thresholds for battery BAT0:
   start =  90 (no change)
   stop  =  95 (no change)
-$ sudo tlp setcharge DEF DEF -- ${xinc}
+$ sudo tlp setcharge DEF DEF -- ${gtim} ${bdrv}
 Setting temporary charge thresholds for battery BAT0:
   stop  = 100
   start =  95
-$ sudo tlp setcharge BAT2 -- ${xinc}
+$ sudo tlp setcharge BAT2 -- ${gtim} ${bdrv}
 Error: battery BAT2 not present.
-$ sudo tlp setcharge 0 3 BAT2 -- ${xinc}
+$ sudo tlp setcharge 0 3 BAT2 -- ${gtim} ${bdrv}
 Error: battery BAT2 not present.
-$ sudo tlp setcharge XYZZY ABCDE BAT2 -- ${xinc}
+$ sudo tlp setcharge XYZZY ABCDE BAT2 -- ${gtim} ${bdrv}
 Error: battery BAT2 not present.
 $ #
 $ # --- tlp-stat
-$ sudo tlp-stat -b -- ${xinc} | grep -E 'BAT0/charge_(control|behaviour)'
+$ sudo tlp-stat -b -- ${gtim} ${bdrv} | grep -E 'BAT0/charge_(control|behaviour)'
 /sys/class/power_supply/BAT0/charge_control_start_threshold =     95 [%]
 /sys/class/power_supply/BAT0/charge_control_end_threshold   =    100 [%]
-$ sudo tlp-stat -b -- ${xinc} X_SIMULATE_THRESH_READERR=1 | grep -E 'BAT0/charge_(control|behaviour)'
+$ sudo tlp-stat -b -- ${gtim} ${bdrv} X_SIMULATE_THRESH_READERR=1 | grep -E 'BAT0/charge_(control|behaviour)'
 /sys/class/power_supply/BAT0/charge_control_start_threshold = (not available) [%]
 /sys/class/power_supply/BAT0/charge_control_end_threshold   = (not available) [%]
 $ #
 $ # --- Reset test machine to configured thresholds
-$ sudo tlp setcharge BAT0 - ${xinc} > /dev/null 2>&1
+$ sudo tlp setcharge BAT0 - ${bdrv} > /dev/null 2>&1
 $ #

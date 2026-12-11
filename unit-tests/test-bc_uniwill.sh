@@ -26,7 +26,7 @@ else
     exit 1
 fi
 
-export xinc=""
+export bdrv=""
 echo "        # bata=${bata} batb=${batb}" 1>&2
 run_clitest "$spath/charge-thresholds_uniwill"
 

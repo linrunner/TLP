@@ -13,7 +13,10 @@ cache_root_cred
 set_threshold_trap
 start_report
 
+# shellcheck disable=SC2154
+echo "        # ${gtim}" 1>&2
 run_clitest "$spath/charge-thresholds_simulate1"
+echo "        # ${gtim}" 1>&2
 run_clitest "$spath/charge-thresholds_simulate2"
 
 "$spath/test-bc_cros-ec-all-simulate.sh"
