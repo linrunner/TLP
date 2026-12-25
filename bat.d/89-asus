@@ -11,7 +11,7 @@
 readonly BATDRV_ASUS_MD=/sys/devices/platform/asus-nb-wmi
 
 batdrv_is_asus () {
-    # check if kernel module is loaded on matching laptop hardware
+    # check if vendor specific kernel module is active
     # rc: 0=ASUS, 1=other hardware
     [ -d $BATDRV_ASUS_MD ]
 }
@@ -49,14 +49,15 @@ batdrv_init () {
     _batdrv_kmod="asus_nb_wmi" # kernel module for natacpi
 
     # check plugin simulation override and denylist
-    if [ -n "$X_SIMULATE_BC_PLUGIN" ]; then
-        if [ "$X_SIMULATE_BC_PLUGIN" = "$_batdrv_plugin" ]; then
+    if [ -n "${X_SIMULATE_BC_PLUGIN:-}" ]; then
+        if [ "${X_SIMULATE_BC_PLUGIN:-}" = "$_batdrv_plugin" ]; then
             echo_debug "bat" "batdrv_init.${_batdrv_plugin}.simulate"
+            _batdrv_sim=1
         else
             echo_debug "bat" "batdrv_init.${_batdrv_plugin}.simulate_skip"
             return 1
         fi
-    elif wordinlist "$_batdrv_plugin" "$X_BC_PLUGIN_DENYLIST"; then
+    elif wordinlist "$_batdrv_plugin" "${X_BC_PLUGIN_DENYLIST:-}"; then
         echo_debug "bat" "batdrv_init.${_batdrv_plugin}.denylist"
         return 1
     else
@@ -88,7 +89,7 @@ batdrv_init () {
             [ $done -eq 1 ] && continue
 
             done=1
-            if [ "$NATACPI_ENABLE" = "0" ]; then
+            if [ "${NATACPI_ENABLE:-}" = "0" ]; then
                 # natacpi disabled in configuration --> skip actual detection
                 _natacpi=32
             elif [ -f "$bd/charge_control_end_threshold" ]; then
@@ -102,7 +103,7 @@ batdrv_init () {
                 _natacpi=0
                 _bm_thresh="natacpi"
                 _bn_stop="charge_control_end_threshold"
-            elif [ "$X_SIMULATE_BC_PLUGIN" = "$_batdrv_plugin" ]; then
+            elif [ "${X_SIMULATE_BC_PLUGIN:-}" = "$_batdrv_plugin" ]; then
                 # simulate api
                 _natacpi=0
                 _bm_thresh="natacpi"
@@ -121,10 +122,10 @@ batdrv_init () {
     fi
 
     # simulate incompatibilities
-    if [ "$X_SIMULATE_MODEL_INCOMPAT" = "1" ]; then
+    if [ "${X_SIMULATE_MODEL_INCOMPAT:-}" = "1" ]; then
         _bm_thresh="none"
         _natacpi=254
-    elif [ "$X_SIMULATE_KERNEL_INCOMPAT" = "1" ]; then
+    elif [ "${X_SIMULATE_KERNEL_INCOMPAT:-}" = "1" ]; then
         _bm_thresh="none"
         _natacpi=128
     fi
@@ -192,52 +193,38 @@ batdrv_select_battery () {
 
 batdrv_read_threshold () {
     # read and print charge threshold (stop only)
-    # $1: 0=api/1=tlp-stat output
+    # $1: start/stop - unused dummy for plugin api compatibility
+    # $2: 0=api/1=tlp-stat output
     # global params: $_batdrv_plugin, $_bm_thresh, $_bf_stop
     # out:
-    # - api: 0..100/"" on error
-    # - tlp-stat: 0..100/"(not available)" on error
+    # - api: 0..100/"" on read error or no api
+    # - tlp-stat: 0..100/"(no data)" on read error/"(not available)" on no api
     # rc: 0=ok/4=read error/255=no api
     # prerequisite: batdrv_init(), batdrv_select_battery()
 
-    local out rc=0
+    local out=""
+    local rc=0
+    local ts="${2:-}"
 
-    out="$X_SIMULATE_THRESH_STOP"
-    if [ -n "$out" ]; then
-        printf "%s" "$out"
-        echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold($1).simulate: bm_thresh=$_bm_thresh; bf_stop=$_bf_stop; out=$out; rc=$rc"
-        return 0
-    fi
-
-    if [ "$_bm_thresh" = "natacpi" ]; then
-        if ! out=$(read_sysf "$_bf_stop"); then
-            # not readable/non-existent
-            if [ "$1" != "1" ]; then
-                out=""
-            else
-                out="(no data)"
+    case "$_bm_thresh" in
+        natacpi)
+            # read threshold from sysfile with simulation
+            if ! out=$(read_sysf_sim "$_bf_stop" "${X_SIMULATE_THRESH_STOP:-}" "${X_SIMULATE_THRESH_READERR:-}"); then
+                # read error
+                rc=4
+                [ "$ts" = "1" ] && out="(no data)"
             fi
-            rc=4
-        fi
-    else
-        # no threshold api
-        if [ "$1" = "1" ]; then
-            out="(not available)"
-        fi
-        rc=255
-    fi
+            ;;
 
-    # "return" threshold
-    if [ "$X_SIMULATE_THRESH_READERR" != "1" ]; then
-        printf "%s" "$out"
-    else
-        if [ "$1" = "1" ]; then
-            printf "(no data)\n"
-        fi
-        rc=4
-    fi
+        none) # no threshold api
+            rc=255
+            [ "$ts" = "1" ] && out="(not available)"
+            ;;
+    esac
 
-    echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold($1): bm_thresh=$_bm_thresh; bf_stop=$_bf_stop; out=$out; rc=$rc"
+    # output threshold or tlp-stat message
+    printf "%s" "$out"
+    echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold($1): bf_stop=$_bf_stop; out=$out; rc=$rc"
     return $rc
 }
 
@@ -487,7 +474,7 @@ batdrv_show_battery_data () {
 
         # --- show battery features: thresholds
         if [ "$_bm_thresh" = "natacpi" ]; then
-            printf "%-59s = %6s [%%]\n" "$_bf_stop" "$(batdrv_read_threshold 1)"
+            printf "%-59s = %6s [%%]\n" "$_bf_stop" "$(batdrv_read_threshold stop 1)"
             printf "\n"
         fi
 

@@ -67,15 +67,15 @@ batdrv_init () {
     _batdrv_sim=0
 
     # check plugin simulation override and denylist
-    if [ -n "$X_SIMULATE_BC_PLUGIN" ]; then
-        if [ "$X_SIMULATE_BC_PLUGIN" = "$_batdrv_plugin" ]; then
+    if [ -n "${X_SIMULATE_BC_PLUGIN:-}" ]; then
+        if [ "${X_SIMULATE_BC_PLUGIN:-}" = "$_batdrv_plugin" ]; then
             echo_debug "bat" "batdrv_init.${_batdrv_plugin}.simulate"
             _batdrv_sim=1
         else
             echo_debug "bat" "batdrv_init.${_batdrv_plugin}.simulate_skip"
             return 1
         fi
-    elif wordinlist "$_batdrv_plugin" "$X_BC_PLUGIN_DENYLIST"; then
+    elif wordinlist "$_batdrv_plugin" "${X_BC_PLUGIN_DENYLIST:-}"; then
         echo_debug "bat" "batdrv_init.${_batdrv_plugin}.denylist"
         return 1
     else
@@ -111,7 +111,7 @@ batdrv_init () {
             [ $done -eq 1 ] && continue
 
             done=1
-            if [ "$NATACPI_ENABLE" = "0" ]; then
+            if [ "${NATACPI_ENABLE:-}" = "0" ]; then
                 # natacpi disabled in configuration --> skip actual detection
                 _natacpi=32
                 continue
@@ -120,10 +120,10 @@ batdrv_init () {
             if readable_sysf "$bd/charge_control_start_threshold" \
                 && readable_sysf "$bd/charge_control_end_threshold" \
                 && readable_sysf "$bd/charge_behaviour" \
-                && [ "$X_SIMULATE_CROS_ECVER" != "2" ] \
-                && [ "$X_SIMULATE_CROS_ECVER" != "1" ]; then
+                && [ "${X_SIMULATE_CROS_ECVER:-}" != "2" ] \
+                && [ "${X_SIMULATE_CROS_ECVER:-}" != "1" ]; then
                 # all sysfiles exist and are actually readable
-                if kernel_version_ge "$BATDRV_CROSCC_MIN_KVER"; then
+                if kernel_version_ge "${BATDRV_CROSCC_MIN_KVER:-}"; then
                     # patched kernel -> EC cmd v3 w/ start and stop threshold
                     _bn_start="charge_control_start_threshold"
                     _bn_stop="charge_control_end_threshold"
@@ -138,11 +138,11 @@ batdrv_init () {
                     # -> insufficient kernel support
                     _natacpi=128
                 fi
-            elif [ "$X_SIMULATE_CROS_ECVER" = "2" ] \
+            elif [ "${X_SIMULATE_CROS_ECVER:-}" = "2" ] \
                 || [ ! -f "$bd/charge_control_start_threshold" ] \
                 && readable_sysf "$bd/charge_control_end_threshold" \
                 && readable_sysf "$bd/charge_behaviour" \
-                && [ "$X_SIMULATE_CROS_ECVER" != "1" ]; then
+                && [ "${X_SIMULATE_CROS_ECVER:-}" != "1" ]; then
                 # patched kernel -> EC cmd v2 w/ stop threshold
                 _bn_stop="charge_control_end_threshold"
                 _bm_thresh="natacpi"
@@ -163,11 +163,11 @@ batdrv_init () {
     fi
 
     # simulate incompatibilities
-    if [ "$X_SIMULATE_MODEL_INCOMPAT" = "1" ]; then
+    if [ "${X_SIMULATE_MODEL_INCOMPAT:-}" = "1" ]; then
         _bm_thresh="none"
         _bm_dischg="none"
         _natacpi=254
-    elif [ "$X_SIMULATE_KERNEL_INCOMPAT" = "1" ]; then
+    elif [ "${X_SIMULATE_KERNEL_INCOMPAT:-}" = "1" ]; then
         _bm_thresh="none"
         _bm_dischg="none"
         _natacpi=128
@@ -251,49 +251,48 @@ batdrv_read_threshold () {
     # rc: 0=ok/4=read error/255=no api
     # prerequisite: batdrv_init(), batdrv_select_battery()
 
-    local bf out="" rc=0
+    local bf
+    local out=""
+    local rc=0
+    local sim=""
+    local ts="${2:-}"
 
     if  [ "$1" = "start" ] && [ "$_natacpi" = "1" ]; then
         # EC cmd v2 w/o start
-        [ "$2" = "1" ] && printf "(not available)"
+        [ "$ts" = "1" ] && printf "(not available)"
         return 0
     fi
 
-    case "$1" in
-        start) out="$X_SIMULATE_THRESH_START" ;;
-        stop)  out="$X_SIMULATE_THRESH_STOP"  ;;
+    case "$_bm_thresh" in
+        natacpi)
+            # read threshold from sysfile with simulation
+            case "$1" in
+                start)
+                    bf=$_bf_start
+                    sim="${X_SIMULATE_THRESH_START:-}"
+                    ;;
+
+                stop)
+                    bf=$_bf_stop
+                    sim="${X_SIMULATE_THRESH_STOP:-}"
+                    ;;
+            esac
+            if ! out=$(read_sysf_sim "$bf" "$sim" "${X_SIMULATE_THRESH_READERR:-}"); then
+                # read error
+                rc=4
+                [ "$ts" = "1" ] && out="(no data)"
+            fi
+            ;;
+
+        none) # no threshold api
+            rc=255
+            [ "$ts" = "1" ] && out="(not available)"
+            ;;
     esac
-    if [ -n "$out" ]; then
-        printf "%s" "$out"
-        echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold($1, $2).simulate: bm_thresh=$_bm_thresh; bf=$bf; out=$out; rc=$rc"
-        return 0
-    fi
 
-    if [ "$_bm_thresh" = "natacpi" ]; then
-        # read threshold from sysfile
-        case "$1" in
-            start) bf=$_bf_start ;;
-            stop)  bf=$_bf_stop  ;;
-        esac
-        if ! out=$(read_sysf "$bf"); then
-            # not readable/non-existent
-            [ "$2" = "1" ] && out="(not available)"
-            rc=4
-        fi
-    else
-        # no threshold api
-        rc=255
-    fi
-
-    # "return" threshold
-    if [ "$X_SIMULATE_THRESH_READERR" != "1" ]; then
-        printf "%s" "$out"
-    else
-        [ "$2" = "1" ] && printf "(not available)"
-        rc=4
-    fi
-
-    echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold($1, $2): bm_thresh=$_bm_thresh; bf=$bf; out=$out; rc=$rc"
+    # output threshold or tlp-stat message
+    printf "%s" "$out"
+    echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold($1, $2): bf=$bf; out=$out; rc=$rc"
     return $rc
 }
 
@@ -411,7 +410,7 @@ batdrv_write_thresholds () {
     # determine write sequence too meet boundary condition start < stop
     # disclaimer: the driver doesn't enforce it but we don't know about the
     # firmware and it seems reasonable anyway
-    local rc=0 steprc tseq
+    local rc=0 tseq
 
     if [ "$_natacpi" = "0" ]; then
         # EC cmd v3
@@ -574,48 +573,43 @@ batdrv_read_force_discharge () {
     # $1: 0=api/1=tlp-stat output
     # global params: $_batdrv_plugin, $_bm_dischg, $_bat_str, $_bf_dischg
     # out:
-    # - api: 0=off/1=on/"" on error
-    # - tlp-stat: status text/"(not available)" on error
+    # - api: 0=off/1=on/"" on read error or no api
+    # - tlp-stat: status text/"(no data)" on read error/"(not available)" on no api
     # rc: 0=ok/4=read error/255=no api
     # prerequisite: batdrv_init(), batdrv_select_battery()
-
-    local rc=0 out=""
+    local rc=0
+    local out=""
+    local ts="${1:-}"
 
     case $_bm_dischg in
         natacpi)
             # read state from sysfile
-            if out=$(read_sysf "$_bf_dischg"); then
-                if [ "$1" != "1" ]; then
-                    # api output
-                    if echo "$out" | grep -q "\[force-discharge\]"; then
-                        out=1
-                    else
-                        out=0
-                    fi
-                fi
-            else
-                # not readable/non-existent
-                [ "$1" = "1" ] && out="(not available)"
+            if ! out=$(read_sysf_sim "$_bf_dischg" "" "${X_SIMULATE_DISCHG_READERR:-}"); then
+                # not readable
                 rc=4
+                [ "$ts" = "1" ] && out="(no data)"
+
+            elif [ "$ts" != "1" ]; then
+                # read ok, map to api output
+                if echo "$out" | grep -q "\[force-discharge\]"; then
+                    out=1
+                else
+                    out=0
+                fi
             fi
             ;;
 
-        *) # no discharge api
-            [ "$1" = "1" ] && out="(not available)"
+        none) # no discharge api
             rc=255
+            [ "$ts" = "1" ] && out="(not available)"
             ;;
     esac
 
-    # "return" force-discharge
-    if [ "$X_SIMULATE_DISCHG_READERR" != "1" ]; then
-        printf "%s" "$out"
-    else
-        [ "$1" = "1" ] && printf "(not available)\n"
-        rc=4
-    fi
+    # output force-discharge state or tlp-stat message
+    printf "%s" "$out"
 
     if [ "$rc" -gt 0 ]; then
-        # log output in the error case only
+        # log output in the error case only (to not clutter discharge log)
         echo_debug "bat" "batdrv.${_batdrv_plugin}.read_force_discharge($_bat_str): bm_dischg=$_bm_dischg; bf_dischg=$_bf_dischg; out=$out; rc=$rc" "$LOG_ERR"
     fi
     return $rc

@@ -12,7 +12,7 @@ readonly BATDRV_HUAWEI_MD=/sys/devices/platform/huawei-wmi/fn_lock_state
 readonly BATDRV_HUAWEI_THRESH=/sys/devices/platform/huawei-wmi/charge_control_thresholds
 
 batdrv_is_huawei () {
-    # check if kernel module is loaded on matching laptop hardware
+    # check if vendor specific kernel module is active
     # rc: 0=Huawei, 1=other hardware
     [ -f $BATDRV_HUAWEI_MD ]
 }
@@ -49,14 +49,14 @@ batdrv_init () {
     _batdrv_kmod="huawei_wmi" # kernel module for natacpi
 
     # check plugin simulation override and denylist
-    if [ -n "$X_SIMULATE_BC_PLUGIN" ]; then
-        if [ "$X_SIMULATE_BC_PLUGIN" = "$_batdrv_plugin" ]; then
+    if [ -n "${X_SIMULATE_BC_PLUGIN:-}" ]; then
+        if [ "${X_SIMULATE_BC_PLUGIN:-}" = "$_batdrv_plugin" ]; then
             echo_debug "bat" "batdrv_init.${_batdrv_plugin}.simulate"
         else
             echo_debug "bat" "batdrv_init.${_batdrv_plugin}.simulate_skip"
             return 1
         fi
-    elif wordinlist "$_batdrv_plugin" "$X_BC_PLUGIN_DENYLIST"; then
+    elif wordinlist "$_batdrv_plugin" "${X_BC_PLUGIN_DENYLIST:-}"; then
         echo_debug "bat" "batdrv_init.${_batdrv_plugin}.denylist"
         return 1
     else
@@ -96,10 +96,10 @@ batdrv_init () {
     if [ "$NATACPI_ENABLE" = "0" ]; then
         # natacpi disabled in configuration --> skip actual detection
         _natacpi=32
-    elif [ "$X_SIMULATE_MODEL_INCOMPAT" = "1" ]; then
+    elif [ "${X_SIMULATE_MODEL_INCOMPAT:-}" = "1" ]; then
         # simulate laptop incompatibility --> skip actual detection
         _natacpi=254
-    elif [ "$X_SIMULATE_KERNEL_INCOMPAT" = "1" ]; then
+    elif [ "${X_SIMULATE_KERNEL_INCOMPAT:-}" = "1" ]; then
         # simulate kernel incompatibility --> skip actual detection
         _natacpi=128
     elif [ -f "$BATDRV_HUAWEI_THRESH" ] && readable_sysf "$BATDRV_HUAWEI_THRESH"; then
@@ -107,7 +107,7 @@ batdrv_init () {
         _natacpi=0
         _bm_thresh="natacpi"
         _bf_start_stop="$BATDRV_HUAWEI_THRESH"
-    elif [ "$X_SIMULATE_BC_PLUGIN" = "$_batdrv_plugin" ]; then
+    elif [ "${X_SIMULATE_BC_PLUGIN:-}" = "$_batdrv_plugin" ]; then
         # simulate api
         _natacpi=0
         _bm_thresh="natacpi"
@@ -172,35 +172,46 @@ batdrv_select_battery () {
 batdrv_read_threshold () {
     # read and print both charge thresholds
     # $1: start/stop - unused dummy for plugin api compatibility
-    # $2: 0=api/1=tlp-stat output - unused dummy for plugin api compatibility
+    # $2: 0=api/1=tlp-stat output
     # global params: $_batdrv_plugin, $_bm_thresh, $_bf_start_stop
-    # out: both thresholds 0..100 separated with a blank/"" on error
+    # out:
+    # - api: both thresholds 0..100 separated with a blank/"" on read error or no api
+    # - tlp-stat: 0/1/"(no data)" on read error/"(not available)" on no api
     # rc: 0=ok/4=read error/255=no api
     # prerequisite: batdrv_init(), batdrv_select_battery()
 
+    local out=""
     local rc=0
-    local out="$X_SIMULATE_THRESH_START $X_SIMULATE_THRESH_STOP"
+    local sim=""
+    local ts="${2:-}"
 
-    if [ "$out" != " " ]; then
-        printf "%s" "$out"
-        echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold.simulate: bm_thresh=$_bm_thresh; out=$out; rc=$rc"
-        return 0
-    fi
+    case "$_bm_thresh" in
+        natacpi)
+            # read thresholds from sysfile with simulation
+            if [ -n "${X_SIMULATE_THRESH_START:-}" ] && [ -n "${X_SIMULATE_THRESH_STOP:-}" ]; then
+                # simulation works only with both thresholds
+                sim="${X_SIMULATE_THRESH_START:-} ${X_SIMULATE_THRESH_STOP:-}"
+            fi
+            if ! out="$(read_sysf_sim "$_bf_start_stop" "$sim" "${X_SIMULATE_THRESH_READERR:-}")"; then
+                # read error
+                rc=4
+                [ "$ts" = "1" ] && out="(no data)"
+            else
+                if [ "$ts" = "1" ] && { [ "$out" = "0 0" ] || [ "$out" = "0 100" ]; }; then
+                    out="$out (disabled)"
+                fi
+            fi
+            ;;
 
-    if [ "$_bm_thresh" = "natacpi" ]; then
-        out=$(read_sysf "$_bf_start_stop") || rc=4
-    else
-        rc=255
-    fi
+        none) # no threshold api
+            rc=255
+            [ "$ts" = "1" ] && out="(not available)"
+            ;;
+    esac
 
-    # "return" threshold
-    if [ "$X_SIMULATE_THRESH_READERR" != "1" ]; then
-        printf "%s" "$out"
-    else
-        rc=4
-    fi
-
-    echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold: bm_thresh=$_bm_thresh; bf_start_stop=$_bf_start_stop; out=$out; rc=$rc"
+    # output threshold or tlp-stat message
+    printf "%s" "$out"
+    echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold: bf_start_stop=$_bf_start_stop; out=$out; rc=$rc"
     return $rc
 }
 
@@ -432,7 +443,6 @@ batdrv_show_battery_data () {
     # global params: $_batdrv_plugin, $_batteries, $_batdrv_kmod, $_natacpi, $_bd_read, $_bf_start_stop
     # prerequisite: batdrv_init()
     local verbose="${1:-0}"
-    local threshs
 
     printf "+++ Battery Care\n"
     printf "Plugin: %s\n" "$_batdrv_plugin"
@@ -457,18 +467,7 @@ batdrv_show_battery_data () {
         printf "Parameter value ranges:\n"
         printf "* START_CHARGE_THRESH_BAT0:  0(default)..99\n"
         printf "* STOP_CHARGE_THRESH_BAT0:   1..100(default)\n\n"
-        if threshs=$(batdrv_read_threshold); then
-            case "$threshs" in
-                "0 0"|"0 100")
-                    printf "%-59s = %s [%%] (disabled)\n" "$_bf_start_stop" "$threshs"
-                    ;;
-
-                *)  printf "%-59s = %s [%%]\n"       "$_bf_start_stop" "$threshs"
-                    ;;
-            esac
-        else
-            printf "%-59s = %s\n" "$_bf_start_stop" "(not available)"
-        fi
+        printf "%-59s = %s [%%]\n" "$_bf_start_stop" "$(batdrv_read_threshold startstop 1)"
     fi
     printf "\n"
 
@@ -506,7 +505,7 @@ batdrv_check_soc_gt_stop () {
     local soc stop
 
     if [ "$_bm_thresh" = "natacpi" ] && soc="$(batdrv_calc_soc)"; then
-        stop="$(batdrv_read_threshold | awk '{print $2; }')"
+        stop="$(batdrv_read_threshold startstop 0 | awk '{print $2; }')"
         if is_uint "$stop" 3 && [ "$soc" -gt "$stop" ]; then
             return 0
         fi

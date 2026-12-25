@@ -295,6 +295,26 @@ read_sysf () {
     fi
 }
 
+read_sysf_sim () { #
+    # read and print contents of a sysfile with simulation
+    # $1: sysfile
+    # $2: simulate contents
+    # $3: 1=simulate read error
+    # rc: 0=ok/1=read error
+
+    local sim_str="${2:-}"
+    local sim_err="${3:-}"
+
+    if [ "$sim_err" = "1" ]; then
+        return 1
+    elif [ -n "$sim_str" ]; then
+        printf "%s" "$sim_str"
+        return 0
+    else
+        read_sysf "${1:-}"
+    fi
+}
+
 readable_sysf () {
     # check if sysfile is actually readable
     # $1: file

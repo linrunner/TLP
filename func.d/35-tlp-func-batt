@@ -28,7 +28,7 @@ readonly MSGSTR_BC_DISABLED="disabled by configuration"
 readonly BATDRV_RESUME_THRESHOLDS="asus huawei lenovo lg"
 
 # ----------------------------------------------------------------------------
-# Operational functions
+# Sysfile functions
 
 write_thresh_sysf () { #
     # write string to a threshold sysfile
@@ -47,10 +47,13 @@ write_thresh_sysf () { #
     # Workaround: wait for a guardtime after writing before performing any
     # further read/write operations. X_THRESH_GUARDTIME is defined by the
     # unit-test scripts.
-    [ -n "$X_THRESH_GUARDTIME" ] && sleep "$X_THRESH_GUARDTIME"
+    [ -n "${X_THRESH_GUARDTIME:-}" ] && sleep "${X_THRESH_GUARDTIME:-}"
 
     return 0
 }
+
+# ----------------------------------------------------------------------------
+# Operational functions
 
 init_batteries_thresholds () {
     # apply thresholds from configuration to all batteries
@@ -312,7 +315,7 @@ discharge_battery () {
 }
 
 # ----------------------------------------------------------------------------
-# Helper functions
+# Conversion functions
 
 bat_bct2bool () {
     # convert battery charge type string to boolean
@@ -340,6 +343,9 @@ bat_bool2bct () {
 
     return 0
 }
+
+# ----------------------------------------------------------------------------
+# Helper functions
 
 soc_calc () {
     # calc and print battery charge level (rounded)
@@ -381,7 +387,7 @@ soc_gt_stop_notice () {
     # prerequisite: batdrv_init(), batdrv_select_battery()
 
     # disable SOC check in unit-tests
-    [ "$X_SOC_CHECK" = "0" ] && return 0
+    [ "${X_SOC_CHECK:-}" = "0" ] && return 0
 
     # shellcheck disable=SC2154
     if batdrv_check_soc_gt_stop; then
@@ -400,7 +406,7 @@ soc_gt_stop_recommendation () {
     local bat
 
     # disable SOC check in unit-tests
-    [ "$X_SOC_CHECK" = "0" ] && return 0
+    [ "${X_SOC_CHECK:-}" = "0" ] && return 0
 
     # shellcheck disable=SC2154
     for bat in $_batteries; do # iterate detected batteries

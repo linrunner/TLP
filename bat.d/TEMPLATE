@@ -13,10 +13,10 @@
 
 # --- Hardware Detection
 
-readonly BATDRV_TEMPLATE_MD=/sys/module/TEMPLATE_MODULE_DIR
+readonly BATDRV_TEMPLATE_MD=/sys/devices/platform/TEMPLATE_DRIVER_DIR
 
 batdrv_is_TEMPLATE () {
-    # check if vendor specific kernel module is loaded
+    # check if vendor specific kernel module is active
     # rc: 0=ok, 1=other hardware
     [ -d $BATDRV_TEMPLATE_MD ]
 }
@@ -55,11 +55,13 @@ batdrv_init () {
 
     _batdrv_plugin="TEMPLATE"
     _batdrv_kmod="TEMPLATE_MOD" # kernel module for natacpi
+    _batdrv_sim=0
 
     # check plugin simulation override and denylist
     if [ -n "$X_SIMULATE_BC_PLUGIN" ]; then
         if [ "$X_SIMULATE_BC_PLUGIN" = "$_batdrv_plugin" ]; then
             echo_debug "bat" "batdrv_init.${_batdrv_plugin}.simulate"
+            _batdrv_sim=1
         else
             echo_debug "bat" "batdrv_init.${_batdrv_plugin}.simulate_skip"
             return 1
@@ -110,9 +112,9 @@ batdrv_init () {
             if [ -f "$bd/charge_control_start_threshold" ] \
                 && [ -f "$bd/charge_control_end_threshold" ]; then
                 # threshold sysfiles exist
+                _natacpi=0
                 _bn_start="charge_control_start_threshold"
                 _bn_stop="charge_control_end_threshold"
-                _natacpi=254
             else
                 # nothing detected
                 _natacpi=254
@@ -202,57 +204,47 @@ batdrv_read_threshold () {
     # $2: 0=api/1=tlp-stat output
     # global params: $_batdrv_plugin, $_bm_thresh, $_bf_start, $_bf_stop
     # out:
-    # - api: 0..100/"" on error
-    # - tlp-stat: 0..100/"(not available)" on error
+    # - api: 0..100/"" on read error or no api
+    # - tlp-stat: 0..100/"(no data)" on read error/"(not available)" on no api
     # rc: 0=ok/4=read error/255=no api
     # prerequisite: batdrv_init(), batdrv_select_battery()
 
-    local bf out="" rc=0
+    local bf
+    local out=""
+    local rc=0
+    local sim=""
+    local ts="${2:-}"
 
-    case "$1" in
-        start) out="$X_SIMULATE_THRESH_START" ;;
-        stop)  out="$X_SIMULATE_THRESH_STOP"  ;;
-    esac
-    if [ -n "$out" ]; then
-        printf "%s" "$out"
-        echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold($1, $2).simulate: bm_thresh=$_bm_thresh; bf=$bf; out=$out; rc=$rc"
-        return 0
-    fi
+    case "$_bm_thresh" in
+        natacpi)
+            # read threshold from sysfile with simulation
+            case "$1" in
+                start)
+                    bf=$_bf_start
+                    sim="${X_SIMULATE_THRESH_START:-}"
+                    ;;
 
-    if [ "$_bm_thresh" = "natacpi" ]; then
-        # read threshold from sysfile
-        case "$1" in
-            start) bf=$_bf_start ;;
-            stop)  bf=$_bf_stop  ;;
-        esac
-        if ! out=$(read_sysf "$bf"); then
-            # not readable/non-existent
-            if [ "$2" != "1" ]; then
-                out=""
-            else
-                out="(not available)"
+                stop)
+                    bf=$_bf_stop
+                    sim="${X_SIMULATE_THRESH_STOP:-}"
+                    ;;
+            esac
+            if ! out=$(read_sysf_sim "$bf" "$sim" "${X_SIMULATE_THRESH_READERR:-}"); then
+                # read error
+                rc=4
+                [ "$ts" = "1" ] && out="(no data)"
             fi
-            rc=4
-        fi
-    else
-        # no threshold api
-        if [ "$2" = "1" ]; then
-            out="(not available)"
-        fi
-        rc=255
-    fi
+            ;;
 
-    # "return" threshold
-    if [ "$X_SIMULATE_THRESH_READERR" != "1" ]; then
-        printf "%s" "$out"
-    else
-        if [ "$2" = "1" ]; then
-            printf "(not available)\n"
-        fi
-        rc=4
-    fi
+        none) # no threshold api
+            rc=255
+            [ "$ts" = "1" ] && out="(not available)"
+            ;;
+    esac
 
-    echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold($1, $2): bm_thresh=$_bm_thresh; bf=$bf; out=$out; rc=$rc"
+    # output threshold or tlp-stat message
+    printf "%s" "$out"
+    echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold($1, $2): bf=$bf; out=$out; rc=$rc"
     return $rc
 }
 
@@ -374,7 +366,7 @@ batdrv_write_thresholds () {
     # determine write sequence too meet boundary condition start < stop
     # disclaimer: the driver doesn't enforce it but we don't know about the
     # firmware and it's reasonable anyway
-    local rc=0 steprc tseq
+    local rc=0 tseq
 
     if [ "$new_start" -ge "$old_stop" ]; then
         tseq="stop start"

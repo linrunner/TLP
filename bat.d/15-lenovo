@@ -15,7 +15,7 @@
 readonly BATDRV_LENOVO_MD=/sys/bus/platform/drivers/ideapad_acpi
 
 batdrv_is_ideapad () {
-    # check if kernel module loaded
+    # check if vendor specific kernel module is active
     # rc: 0=Ideapad, 1=other hardware
     [ -d $BATDRV_LENOVO_MD ]
 }
@@ -53,15 +53,15 @@ batdrv_init () {
     _batdrv_sim=0
 
     # check plugin simulation override and denylist
-    if [ -n "$X_SIMULATE_BC_PLUGIN" ]; then
-        if [ "$X_SIMULATE_BC_PLUGIN" = "$_batdrv_plugin" ]; then
+    if [ -n "${X_SIMULATE_BC_PLUGIN:-}" ]; then
+        if [ "${X_SIMULATE_BC_PLUGIN:-}" = "$_batdrv_plugin" ]; then
             echo_debug "bat" "batdrv_init.${_batdrv_plugin}.simulate"
             _batdrv_sim=1
         else
             echo_debug "bat" "batdrv_init.${_batdrv_plugin}.simulate_skip"
             return 1
         fi
-    elif wordinlist "$_batdrv_plugin" "$X_BC_PLUGIN_DENYLIST"; then
+    elif wordinlist "$_batdrv_plugin" "${X_BC_PLUGIN_DENYLIST:-}"; then
         echo_debug "bat" "batdrv_init.${_batdrv_plugin}.denylist"
         return 1
     else
@@ -93,7 +93,7 @@ batdrv_init () {
             [ $done -eq 1 ] && continue
 
             done=1
-            if [ "$NATACPI_ENABLE" = "0" ]; then
+            if [ "${NATACPI_ENABLE:-}" = "0" ]; then
                 # natacpi disabled in configuration --> skip actual detection
                 _natacpi=32
                 continue
@@ -118,10 +118,10 @@ batdrv_init () {
     fi
 
     # simulate incompatibilities
-    if [ "$X_SIMULATE_MODEL_INCOMPAT" = "1" ]; then
+    if [ "${X_SIMULATE_MODEL_INCOMPAT:-}" = "1" ]; then
         _bm_thresh="none"
         _natacpi=254
-    elif [ "$X_SIMULATE_KERNEL_INCOMPAT" = "1" ]; then
+    elif [ "${X_SIMULATE_KERNEL_INCOMPAT:-}" = "1" ]; then
         _bm_thresh="none"
         _natacpi=128
     fi
@@ -192,41 +192,47 @@ batdrv_select_battery () {
 }
 
 batdrv_read_threshold () {
-    # read and print charge threshold (stop only)
+    # read and print fixed charge threshold (stop only) aka "battery conservation mode"
     # $1: start/stop - unused dummy for plugin api compatibility
-    # $2: 0=api/1=tlp-stat output - unused dummy for plugin api compatibility
+    # $2: 0=api/1=tlp-stat output
     # global params: $_batdrv_plugin, $_bf_stop
-    # out: threshold 0/1/"" on error
+    # out:
+    # - api: 0/1/"" on read error or no api
+    # - tlp-stat: 0/1/"(no data)" on read error/"(not available)" on no api
     # rc: 0=ok/4=read error/255=no api
     # prerequisite: batdrv_init(), batdrv_select_battery()
 
-    local bct out="" rc=0
+    local bct
+    local out=""
+    local rc=0
+    local ts="${2:-}"
 
-    if [ "$_bm_thresh" = "natacpi" ]; then
-        if bct="$(read_sysf "$_bf_stop")" || [ -n "$X_SIMULATE_THRESH_CHTYPES" ]; then
-            bct="$(get_listitem "${X_SIMULATE_THRESH_CHTYPES:-$bct}")"
-            out="$(bat_bct2bool "$bct")"
-        else
-            # read error
-            rc=4
-        fi
-    else
-        # no threshold api
-        rc=255
-    fi
+    case "$_bm_thresh" in
+        natacpi) # read charge_types from sysfile with simulation
+            if ! bct="$(read_sysf_sim "$_bf_stop" "${X_SIMULATE_THRESH_CHTYPES:-}" "${X_SIMULATE_THRESH_READERR:-}" )"; then
+                # read error
+                rc=4
+                [ "$ts" = "1" ] && out="(no data)"
+            else
+                if [ "$ts" != "1" ]; then
+                    # boolean output requested --> transform charge_types
+                    out="$(bat_bct2bool "$(get_listitem "$bct")")"
+                else
+                    # tlp-stat output requested --> provide raw charge_types
+                    out="$bct"
+                fi
+            fi
+            ;;
 
-    # "return" threshold
-    if [ "$X_SIMULATE_THRESH_READERR" != "1" ]; then
-        printf "%s" "$out"
-    else
-        rc=4
-    fi
+        none) # no threshold api
+            rc=255
+            [ "$ts" = "1" ] && out="(not available)"
+            ;;
+    esac
 
-    if [ -n "$X_SIMULATE_THRESH_CHTYPES" ]; then
-        echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold.simulate: bf_stop=$_bf_stop; bct=$bct; out=$out; rc=$rc"
-    else
-        echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold: bf_stop=$_bf_stop; bct=$bct; out=$out; rc=$rc"
-    fi
+    # output threshold or tlp-stat message
+    printf "%s" "$out"
+    echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold: bf_stop=$_bf_stop; bct=$bct; out=$out; rc=$rc"
     return $rc
 }
 
@@ -299,7 +305,7 @@ batdrv_write_thresholds () {
     new_bct="$(bat_bool2bct "$new_stop")"
     if [ "$old_stop" != "$new_stop" ]; then
         # new threshold differs from effective one --> write it (if not in simulation)
-        if [ "$X_SIMULATE_THRESH_WRITEERR" = "1" ] \
+        if [ "${X_SIMULATE_THRESH_WRITEERR:-}" = "1" ] \
             || { [ "$_batdrv_sim" = "0" ] && ! write_sysf "$new_bct" "$_bf_stop"; }; then
             rc=5
         fi
@@ -464,15 +470,7 @@ batdrv_show_battery_data () {
 
         # --- show battery features: thresholds
         if [ "$_bm_thresh" = "natacpi" ]; then
-            if [ "$_batdrv_sim" != "1" ]; then
-                printparm "%-59s = ##%s##" "$_bf_stop" "read error"
-            else
-                if [ "$X_SIMULATE_THRESH_READERR" != "1" ]; then
-                    printf "%-59s = %s\n" "$_bf_stop" "$X_SIMULATE_THRESH_CHTYPES"
-                else
-                    printf "%-59s = %s\n" "$_bf_stop" "(read error)"
-                fi
-            fi
+            printf "%-59s = %s\n" "$_bf_stop" "$(batdrv_read_threshold stop 1)"
             printf "\n"
         fi
 

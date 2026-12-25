@@ -45,14 +45,14 @@ batdrv_init () {
     _batdrv_kmod="tp_smapi"
 
     # check plugin simulation override and denylist
-    if [ -n "$X_SIMULATE_BC_PLUGIN" ]; then
-        if [ "$X_SIMULATE_BC_PLUGIN" = "$_batdrv_plugin" ]; then
+    if [ -n "${X_SIMULATE_BC_PLUGIN:-}" ]; then
+        if [ "${X_SIMULATE_BC_PLUGIN:-}" = "$_batdrv_plugin" ]; then
             echo_debug "bat" "batdrv_init.${_batdrv_plugin}.simulate"
         else
             echo_debug "bat" "batdrv_init.${_batdrv_plugin}.simulate_skip"
             return 1
         fi
-    elif wordinlist "$_batdrv_plugin" "$X_BC_PLUGIN_DENYLIST"; then
+    elif wordinlist "$_batdrv_plugin" "${X_BC_PLUGIN_DENYLIST:-}"; then
         echo_debug "bat" "batdrv_init.${_batdrv_plugin}.denylist"
         return 1
     else
@@ -81,7 +81,7 @@ batdrv_init () {
 
     local bs bd done=0
 
-    if [ "$TPSMAPI_ENABLE" = "0" ]; then
+    if [ "${TPSMAPI_ENABLE:-}" = "0" ]; then
         # tp-smapi disabled by configuration
         _tpsmapi=32
     else
@@ -153,11 +153,11 @@ batdrv_init () {
     fi
 
     # simulate incompatibilities
-    if [ "$X_SIMULATE_MODEL_INCOMPAT" = "1" ]; then
+    if [ "${X_SIMULATE_MODEL_INCOMPAT:-}" = "1" ]; then
         _bm_thresh="none"
         _bm_dischg="none"
         _tpsmapi=254
-    elif [ "$X_SIMULATE_KERNEL_INCOMPAT" = "1" ]; then
+    elif [ "${X_SIMULATE_KERNEL_INCOMPAT:-}" = "1" ]; then
         _bm_thresh="none"
         _bm_dischg="none"
         _tpsmapi=128
@@ -258,57 +258,47 @@ batdrv_read_threshold () {
     # $2: 0=api/1=tlp-stat output
     # global params: $_batdrv_plugin, $_bm_thresh, $_bf_start, $_bf_stop
     # out:
-    # - api: 0..100/"" on error
-    # - tlp-stat: 0..100/"(not available)" on error
+    # - api: 0..100/"" on read error or no api
+    # - tlp-stat: 0..100/"(no data)" on read error/"(not available)" on no api
     # rc: 0=ok/4=read error/255=no api
     # prerequisite: batdrv_init(), batdrv_select_battery()
 
-    local bf out="" rc=0
-
-    case "$1" in
-        start) out="$X_SIMULATE_THRESH_START" ;;
-        stop)  out="$X_SIMULATE_THRESH_STOP"  ;;
-    esac
-    if [ -n "$out" ]; then
-        printf "%s" "$out"
-        echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold($1, $2).simulate: bm_thresh=$_bm_thresh; bf=$bf; out=$out; rc=$rc"
-        return 0
-    fi
+    local bf
+    local out=""
+    local sim=""
+    local rc=0
+    local ts="${2:-}"
 
     case $_bm_thresh in
         tpsmapi)
-            # read threshold from sysfile
+            # read threshold from sysfile with simulation
             case "$1" in
-                start) bf=$_bf_start ;;
-                stop)  bf=$_bf_stop  ;;
+                start)
+                    bf=$_bf_start
+                    sim="${X_SIMULATE_THRESH_START:-}"
+                    ;;
+
+                stop)
+                    bf=$_bf_stop
+                    sim="${X_SIMULATE_THRESH_STOP:-}"
+                    ;;
             esac
-            if ! out=$(read_sysf "$bf"); then
-                # not readable/non-existent
-                if [ "$2" != "1" ]; then
-                    out=""
-                else
-                    out="(not available)"
-                fi
+            if ! out=$(read_sysf_sim "$bf" "$sim" "${X_SIMULATE_THRESH_READERR:-}"); then
+                # read error
                 rc=4
+                [ "$ts" = "1" ] && out="(no data)"
             fi
             ;;
 
-        *) # no threshold api
+        none) # no threshold api
             rc=255
+            [ "$ts" = "1" ] && out="(not available)"
             ;;
     esac
 
-    # "return" threshold
-    if [ "$X_SIMULATE_THRESH_READERR" != "1" ]; then
-        printf "%s" "$out"
-    else
-        if [ "$2" = "1" ]; then
-            printf "(not available)\n"
-        fi
-        rc=4
-    fi
-
-    echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold($1, $2): bm_thresh=$_bm_thresh; bf=$bf; bat_idx=$_bat_idx; out=$out; rc=$rc"
+    # output threshold or tlp-stat message
+    printf "%s" "$out"
+    echo_debug "bat" "batdrv.${_batdrv_plugin}.read_threshold($1, $2): bf=$bf; out=$out; rc=$rc"
     return $rc
 }
 
@@ -426,7 +416,7 @@ batdrv_write_thresholds () {
     # determine write sequence because driver's intrinsic boundary conditions
     # must be met in all write stages:
     #   - tp-smapi: start <= stop - 4 (changes value for compliance)
-    local rc=0 steprc tseq
+    local rc=0 tseq
 
     if [ "$new_start" -gt "$old_stop" ]; then
         tseq="stop start"
@@ -619,39 +609,36 @@ batdrv_read_force_discharge () {
     # read and print force discharge state
     # $1: 0=api/1=tlp-stat output
     # global params: $_batdrv_plugin, $_bm_dischg, $_bat_str, $_bf_dischg, $_bat_idx
-    # - api: 0=off/1=on/"" on error
-    # - tlp-stat: 0=off/1=on/"(not available)" on error
+    # - api: 0=off/1=on/"" on read error or no api
+    # - tlp-stat: 0=off/1=on/"(no data)" on read error/"(not available)" on no api
     # rc: 0=ok/4=read error/255=no api
     # prerequisite: batdrv_init(), batdrv_select_battery()
 
-    local rc=0 out=""
+    local rc=0
+    local out=""
+    local ts="${1:-}"
 
     case $_bm_dischg in
         tpsmapi)
-            # read force discharge from sysfile
-            if ! out=$(read_sysf "$_bf_dischg"); then
-                # not readable/non-existent
-                [ "$1" = "1" ] && out="(not available)"
+            # read state from sysfile
+            if ! out=$(read_sysf_sim "$_bf_dischg" "" "${X_SIMULATE_DISCHG_READERR:-}"); then
+                # not readable
                 rc=4
+                [ "$ts" = "1" ] && out="(no data)"
             fi
             ;;
 
-        *) # no discharge api
-            [ "$1" = "1" ] && out="(not available)"
+        none) # no discharge api
             rc=255
+            [ "$ts" = "1" ] && out="(not available)"
             ;;
     esac
 
-    # "return" force-discharge
-    if [ "$X_SIMULATE_DISCHG_READERR" != "1" ]; then
-        printf "%s" "$out"
-    else
-        [ "$1" = "1" ] && printf "(not available)\n"
-        rc=4
-    fi
+    # output force-discharge state or tlp-stat message
+    printf "%s" "$out"
 
     if [ "$rc" -gt 0 ]; then
-        # log output in the error case only
+        # log output in the error case only (to not clutter discharge log)
         echo_debug "bat" "batdrv.${_batdrv_plugin}.read_force_discharge($_bat_str): bm_dischg=$_bm_dischg; bf_dischg=$_bf_dischg; out=$out; rc=$rc" "$LOG_ERR"
     fi
     return $rc
@@ -1011,7 +998,7 @@ batdrv_show_battery_data () {
             lf=1
         fi
         if [ "$_bm_dischg" = "tpsmapi" ]; then
-            printf "%-59s = %6d\n" "$_bf_dischg" "$(batdrv_read_force_discharge 1)"
+            printf "%-59s = %6s\n" "$_bf_dischg" "$(batdrv_read_force_discharge 1)"
             lf=1
         fi
         [ $lf -gt 0 ] && printf "\n"
