@@ -17,7 +17,8 @@ echo "        # ${gtim} ${bdrv}" 1>&2
 run_clitest "$spath/charge-thresholds_dell" "" "$1"
 
 # reset test machine to configured thresholds
-sudo tlp setcharge BAT0  > /dev/null 2>&1
+# shellcheck disable=SC2086
+sudo tlp setcharge BAT0 -- ${gtim} > /dev/null 2>&1
 
 print_report
 reset_threshold_trap

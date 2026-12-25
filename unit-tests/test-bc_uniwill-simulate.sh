@@ -33,7 +33,8 @@ echo "        # ${gtim} ${bdrv} bata=${bata} batb=${batb}" 1>&2
 run_clitest "$spath/charge-thresholds_uniwill"
 
 # reset test machine to configured thresholds
-sudo tlp setcharge ${bata}  > /dev/null 2>&1 # reset test machine to configured thresholds
+# shellcheck disable=SC2086
+sudo tlp setcharge ${bata} -- ${gtim} > /dev/null 2>&1 # reset test machine to configured thresholds
 
 print_report
 reset_threshold_trap

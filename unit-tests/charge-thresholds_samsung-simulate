@@ -1,0 +1,62 @@
+#!/usr/bin/env clitest
+# Test charge thresholds for non-ThinkPads (simulated)
+# Requirements:
+# * Hardware: non-legacy ThinkPad
+# Copyright (c) 2026 Thomas Koch <linrunner at gmx.net>.
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+$ # +++ Samsung ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+$ #
+$ # --- tlp start
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="24" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="24": life extender not specified or invalid (must be 0 or 1). Skipped.
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="1" X_SIMULATE_THRESH_STOP="0" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+Error: writing life extender failed.
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF" X_SIMULATE_THRESH_STOP="0" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF" 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ #
+$ # --- tlp setcharge w/o arguments
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="24"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="24": life extender not specified or invalid (must be 0 or 1). Aborted.
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="1" X_SIMULATE_THRESH_STOP="0"
+Setting temporary charge threshold for all batteries:
+  life extender = 1 (Error: write failed)
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF"
+Error: charge thresholds are not available; run 'tlp-stat -b' to find out why.
+$ #
+$ # --- tlp setcharge w/ arguments
+$ sudo tlp setcharge 42 24 -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung
+Error: life extender (24) not specified or invalid (must be 0 or 1). Aborted.
+$ sudo tlp setcharge ABCDE XYZZY -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung
+Error: life extender (XYZZY) not specified or invalid (must be 0 or 1). Aborted.
+$ sudo tlp setcharge 42 1 -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung X_SIMULATE_THRESH_STOP="0"
+Setting temporary charge threshold for all batteries:
+  life extender = 1 (Error: write failed)
+$ sudo tlp setcharge 42 1 -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung X_SIMULATE_THRESH_STOP="1" X_SOC_CHECK=0
+Setting temporary charge threshold for all batteries:
+  life extender = 1 (no change)
+$ sudo tlp setcharge DEF DEF -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung X_SIMULATE_THRESH_STOP="0"
+Setting temporary charge threshold for all batteries:
+  life extender = 0 (no change)
+$ sudo tlp setcharge 42 24 BAT2 -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung
+Error: battery BAT2 not present.
+$ sudo tlp setcharge BAT2 -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung
+Error: battery BAT2 not present.
+$ #
+$ # --- tlp-stat
+$ sudo tlp-stat -b -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung X_SIMULATE_THRESH_STOP=0 | grep "battery_life_extender"
+/sys/devices/platform/samsung/battery_life_extender         = 0 (100%)
+$ sudo tlp-stat -b -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung X_SIMULATE_THRESH_STOP=1 | grep "battery_life_extender"
+/sys/devices/platform/samsung/battery_life_extender         = 1 (80%)
+$ sudo tlp-stat -b -- ${gtim} X_SIMULATE_BC_PLUGIN=samsung | grep "battery_life_extender"
+/sys/devices/platform/samsung/battery_life_extender         = (no data)
+$ #
+$ # --- Reset test machine to configured thresholds
+$ sudo tlp setcharge BAT0  -- ${gtim} > /dev/null 2>&1
+$ #

@@ -27,12 +27,13 @@ else
 fi
 
 export bdrv="X_SIMULATE_BC_PLUGIN=tuxedo X_SIMULATE_BC_KMOD=thinkpad_acpi"
-# shellcheck disable=SC2154
-echo "        # ${gtim} {bdrv} bata=${bata} batb=${batb}" 1>&2
+# shellcheck disable=SC2086,SC2154
+echo "        # ${gtim} ${bdrv} bata=${bata} batb=${batb}" 1>&2
 run_clitest "$spath/charge-thresholds_tuxedo"
 
 # reset test machine to configured thresholds
-sudo tlp setcharge ${bata}  > /dev/null 2>&1
+# shellcheck disable=SC2086
+sudo tlp setcharge ${bata} -- ${gtim} > /dev/null 2>&1
 
 print_report
 reset_threshold_trap

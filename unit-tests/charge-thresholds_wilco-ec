@@ -32,7 +32,7 @@ $ sudo tlp start -- ${gtim} ${bdrv} NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT0="D
 TLP started
 $ #
 $ # --- tlp setcharge w/o arguments
-$ sudo tlp setcharge -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="60" STOP_CHARGE_THRESH_BAT0="100" X_SOC_CHECK=0
+$ sudo tlp setcharge -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="60" STOP_CHARGE_THRESH_BAT0="100" X_SIMULATE_THRESH_START=95 X_SIMULATE_THRESH_STOP=100 X_SOC_CHECK=0
 Setting temporary charge thresholds:
   start =  60
   stop  = 100 (no change)
@@ -48,11 +48,11 @@ $ sudo tlp setcharge -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="90" STOP_CHARG
 Setting temporary charge thresholds:
   start =  90
   stop  =  95
-$ sudo tlp setcharge -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="90" STOP_CHARGE_THRESH_BAT0="95"
+$ sudo tlp setcharge -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="90" STOP_CHARGE_THRESH_BAT0="95" X_SIMULATE_THRESH_START=90 X_SIMULATE_THRESH_STOP=95
 Setting temporary charge thresholds:
   start =  90 (no change)
   stop  =  95 (no change)
-$ sudo tlp setcharge -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF"
+$ sudo tlp setcharge -- ${gtim} ${bdrv} START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF" X_SIMULATE_THRESH_START=90 X_SIMULATE_THRESH_STOP=95
 Setting temporary charge thresholds:
   stop  = 100
   start =  95
@@ -60,7 +60,7 @@ $ sudo tlp setcharge -- ${gtim} ${bdrv} NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT
 Error: charge thresholds are not available; run 'tlp-stat -b' to find out why.
 $ #
 $ # --- tlp setcharge w/ arguments
-$ sudo tlp setcharge 60 100 -- ${gtim} ${bdrv} X_SOC_CHECK=0
+$ sudo tlp setcharge 60 100 -- ${gtim} ${bdrv} X_SIMULATE_THRESH_START=95 X_SIMULATE_THRESH_STOP=100 X_SOC_CHECK=0
 Setting temporary charge thresholds:
   start =  60
   stop  = 100 (no change)
@@ -90,11 +90,11 @@ $ sudo tlp setcharge 90 95 -- ${gtim} ${bdrv} X_SIMULATE_THRESH_START="60" X_SIM
 Setting temporary charge thresholds:
   start =  90
   stop  =  95
-$ sudo tlp setcharge 90 95 -- ${gtim} ${bdrv}
+$ sudo tlp setcharge 90 95 -- ${gtim} ${bdrv} X_SIMULATE_THRESH_START=90 X_SIMULATE_THRESH_STOP=95
 Setting temporary charge thresholds:
   start =  90 (no change)
   stop  =  95 (no change)
-$ sudo tlp setcharge DEF DEF -- ${gtim} ${bdrv}
+$ sudo tlp setcharge DEF DEF -- ${gtim} ${bdrv} X_SIMULATE_THRESH_START=90 X_SIMULATE_THRESH_STOP=95
 Setting temporary charge thresholds:
   stop  = 100
   start =  95
@@ -106,12 +106,12 @@ $ sudo tlp setcharge XYZZY ABCDE BAT2 -- ${gtim} ${bdrv}
 Error: battery BAT2 not present.
 $ #
 $ # --- tlp-stat
-$ sudo tlp-stat -b -- ${gtim} ${bdrv} | grep -E 'wilco-charger/charge_control'
+$ sudo tlp-stat -b -- ${gtim} ${bdrv} X_SIMULATE_THRESH_START=95 X_SIMULATE_THRESH_STOP=100 | grep -E 'wilco-charger/charge_control'
 /sys/class/power_supply/wilco-charger/charge_control_start_threshold  =     95 [%]
 /sys/class/power_supply/wilco-charger/charge_control_end_threshold    =    100 [%]
 $ sudo tlp-stat -b -- ${gtim} ${bdrv} X_SIMULATE_THRESH_READERR=1 | grep -E 'wilco-charger/charge_control'
-/sys/class/power_supply/wilco-charger/charge_control_start_threshold  = (not available) [%]
-/sys/class/power_supply/wilco-charger/charge_control_end_threshold    = (not available) [%]
+/sys/class/power_supply/wilco-charger/charge_control_start_threshold  = (no data) [%]
+/sys/class/power_supply/wilco-charger/charge_control_end_threshold    = (no data) [%]
 $ #
 $ # --- Reset test machine to configured thresholds
 $ sudo tlp setcharge BAT0 - ${bdrv} > /dev/null 2>&1

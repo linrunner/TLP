@@ -1,0 +1,68 @@
+#!/usr/bin/env clitest
+# Test charge thresholds for non-ThinkPads (simulated)
+# Requirements:
+# * Hardware: non-legacy ThinkPad
+# Copyright (c) 2026 Thomas Koch <linrunner at gmx.net>.
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+$ # +++ Toshiba/Dynabook ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+$ #
+$ # --- initialize
+$ sudo tlp start -- START_CHARGE_THRESH_BAT0="35" STOP_CHARGE_THRESH_BAT0="100" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ #
+$ # --- tlp start
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="24" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="24": not specified or invalid (must be 80 or 100). Battery skipped.
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="80" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF" 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ #
+$ # --- tlp setcharge w/o arguments
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="24"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="24": not specified or invalid (must be 80 or 100). Aborted.
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba START_CHARGE_THRESH_BAT0="ABCDE" STOP_CHARGE_THRESH_BAT0="XYZZY"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="XYZZY": not specified or invalid (must be 80 or 100). Aborted.
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF"
+Setting temporary charge threshold for battery BAT0:
+  stop  = 100 (no change)
+$ #
+$ # --- tlp setcharge w/ arguments
+$ sudo tlp setcharge 42 24 -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba
+Error: stop charge threshold (24) for battery BAT0 is not specified or invalid (must be 80 or 100). Aborted.
+$ sudo tlp setcharge ABCDE XYZZY -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba
+Error: stop charge threshold (XYZZY) for battery BAT0 is not specified or invalid (must be 80 or 100). Aborted.
+$ sudo tlp setcharge 42 100 -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba
+Setting temporary charge threshold for battery BAT0:
+  stop  = 100 (no change)
+$ sudo tlp setcharge 42 80 -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba X_SOC_CHECK=0
+Setting temporary charge threshold for battery BAT0:
+  stop  =  80
+$ sudo tlp setcharge DEF DEF -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba
+Setting temporary charge threshold for battery BAT0:
+  stop  = 100
+$ sudo tlp setcharge 42 80 BAT2 -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba
+Error: battery BAT2 not present.
+$ sudo tlp setcharge BAT2 -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba
+Error: battery BAT2 not present.
+$ #
+$ # --- tlp-stat
+$ sudo tlp-stat -b -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba | grep -E 'BAT0/charge_control'
+/sys/class/power_supply/BAT0/charge_control_end_threshold   =    100 [%]
+$ sudo tlp-stat -b -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba X_SIMULATE_THRESH_STOP=80 | grep -E 'BAT0/charge_control'
+/sys/class/power_supply/BAT0/charge_control_end_threshold   =     80 [%]
+$ sudo tlp-stat -b -- ${gtim} X_SIMULATE_BC_PLUGIN=toshiba X_SIMULATE_THRESH_READERR=1 | grep -E 'BAT0/charge_control'
+/sys/class/power_supply/BAT0/charge_control_end_threshold   = (no data) [%]
+$ #
+$ # --- Reset test machine to configured thresholds
+$ sudo tlp setcharge BAT0  > /dev/null 2>&1
+$ #
+$ # --- Reset test machine to configured thresholds
+$ sudo tlp setcharge BAT0 -- ${gtim} > /dev/null 2>&1
+$ #

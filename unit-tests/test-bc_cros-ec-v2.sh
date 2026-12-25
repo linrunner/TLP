@@ -31,7 +31,8 @@ echo "        # ${gtim} ${bdrv} bata=${bata} batb=${batb}"
 run_clitest "$spath/charge-thresholds_cros-ec-v2" "$1"
 
 # reset test machine to configured thresholds
-sudo tlp setcharge ${bata}  > /dev/null 2>&1 # reset test machine to configured thresholds
+# shellcheck disable=SC2086
+sudo tlp setcharge ${bata} -- ${gtim} > /dev/null 2>&1
 
 print_report
 reset_threshold_trap

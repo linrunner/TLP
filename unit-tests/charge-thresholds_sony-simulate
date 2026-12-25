@@ -1,0 +1,83 @@
+#!/usr/bin/env clitest
+# Test charge thresholds for non-ThinkPads (simulated)
+# Requirements:
+# * Hardware: non-legacy ThinkPad
+# Copyright (c) 2026 Thomas Koch <linrunner at gmx.net>.
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+$ # +++ Sony ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+$ #
+$ # --- tlp start
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=sony START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=sony START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="24" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="24": care limiter not specified or invalid (must be 50, 80 or 100). Skipped.
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=sony START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="50" X_SIMULATE_THRESH_STOP="0" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+Error: writing care limiter failed.
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=sony START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="80" X_SIMULATE_THRESH_STOP="50" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+Error: writing care limiter failed.
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=sony START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="100" X_SIMULATE_THRESH_STOP="80" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+Error: writing care limiter failed.
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=sony START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF" X_SIMULATE_THRESH_STOP="50" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+Error: writing care limiter failed.
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=sony NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF" 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ #
+$ # --- tlp setcharge w/o arguments
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=sony START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="24"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="24": care limiter not specified or invalid (must be 50, 80 or 100). Aborted.
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=sony START_CHARGE_THRESH_BAT0="ABCDE" STOP_CHARGE_THRESH_BAT0="XYZZY"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="XYZZY": care limiter not specified or invalid (must be 50, 80 or 100). Aborted.
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=sony START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="50" X_SIMULATE_THRESH_STOP="0"
+Setting temporary charge threshold for all batteries:
+  care limiter =  50 (Error: write failed)
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=sony START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="80" X_SIMULATE_THRESH_STOP="50"
+Setting temporary charge threshold for all batteries:
+  care limiter =  80 (Error: write failed)
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=sony START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="100" X_SIMULATE_THRESH_STOP="80"
+Setting temporary charge threshold for all batteries:
+  care limiter = 100 (Error: write failed)
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=sony NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF"
+Error: charge thresholds are not available; run 'tlp-stat -b' to find out why.
+$ #
+$ # --- tlp setcharge w/ arguments
+$ sudo tlp setcharge 42 24 -- ${gtim} X_SIMULATE_BC_PLUGIN=sony
+Error: care limiter (24) not specified or invalid (must be 50, 80 or 100). Aborted.
+$ sudo tlp setcharge ABCDE XYZZY -- ${gtim} X_SIMULATE_BC_PLUGIN=sony
+Error: care limiter (XYZZY) not specified or invalid (must be 50, 80 or 100). Aborted.
+$ sudo tlp setcharge 42 50 -- ${gtim} X_SIMULATE_BC_PLUGIN=sony X_SIMULATE_THRESH_STOP="0"
+Setting temporary charge threshold for all batteries:
+  care limiter =  50 (Error: write failed)
+$ sudo tlp setcharge 42 80 -- ${gtim} X_SIMULATE_BC_PLUGIN=sony X_SIMULATE_THRESH_STOP="50"
+Setting temporary charge threshold for all batteries:
+  care limiter =  80 (Error: write failed)
+$ sudo tlp setcharge 42 100 -- ${gtim} X_SIMULATE_BC_PLUGIN=sony X_SIMULATE_THRESH_STOP="80"
+Setting temporary charge threshold for all batteries:
+  care limiter = 100 (Error: write failed)
+$ sudo tlp setcharge 42 80 -- ${gtim} X_SIMULATE_BC_PLUGIN=sony X_SIMULATE_THRESH_STOP="80" X_SOC_CHECK=0
+Setting temporary charge threshold for all batteries:
+  care limiter =  80 (no change)
+$ sudo tlp setcharge DEF DEF -- ${gtim} X_SIMULATE_BC_PLUGIN=sony X_SIMULATE_THRESH_STOP="0" X_SOC_CHECK=0
+Setting temporary charge threshold for all batteries:
+  care limiter = 100 (no change)
+$ sudo tlp setcharge 42 24 BAT2 -- ${gtim} X_SIMULATE_BC_PLUGIN=sony
+Error: battery BAT2 not present.
+$ sudo tlp setcharge 2 -- ${gtim} X_SIMULATE_BC_PLUGIN=sony
+Error: battery 2 not present.
+$ #
+$ # --- tlp-stat
+$ sudo tlp-stat -b -- ${gtim} X_SIMULATE_BC_PLUGIN=sony X_SIMULATE_THRESH_STOP=80 | grep "battery_care_limiter"
+/sys/devices/platform/sony-laptop/battery_care_limiter      =     80 [%]
+$ sudo tlp-stat -b -- ${gtim} X_SIMULATE_BC_PLUGIN=sony X_SIMULATE_THRESH_STOP=0 | grep "battery_care_limiter"
+/sys/devices/platform/sony-laptop/battery_care_limiter      = 0 (100) [%]
+$ sudo tlp-stat -b -- ${gtim} X_SIMULATE_BC_PLUGIN=sony | grep "battery_care_limiter"
+/sys/devices/platform/sony-laptop/battery_care_limiter      = (no data) [%]
+$ #
+$ # --- Reset test machine to configured thresholds
+$ sudo tlp setcharge BAT0 -- ${gtim} > /dev/null 2>&1
+$ #

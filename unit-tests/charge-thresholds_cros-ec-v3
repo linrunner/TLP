@@ -99,11 +99,14 @@ $ sudo tlp setcharge XYZZY ABCDE ${batb} -- ${gtim} ${bdrv} 2>&1 | sed -r "s/${b
 Error: battery BATB not present.
 $ #
 $ # --- tlp-stat
-$ sudo tlp-stat -b  -- ${gtim} ${bdrv}| grep -E "${bata}/charge_(control_end|behaviour)" | sed -r "s/${bata}/BATA/"
+$ sudo tlp-stat -b  -- ${gtim} ${bdrv} | grep -E "${bata}/charge_(control_end|behaviour)" | sed -r "s/${bata}/BATA/"
 /sys/class/power_supply/BATA/charge_control_end_threshold   =    100 [%]
 /sys/class/power_supply/BATA/charge_behaviour               = [auto] inhibit-charge force-discharge
+$ sudo tlp-stat -b  -- ${gtim} ${bdrv} X_SIMULATE_THRESH_STOP=80 X_SIMULATE_DISCHG_READERR=1 | grep -E "${bata}/charge_(control_end|behaviour)" | sed -r "s/${bata}/BATA/"
+/sys/class/power_supply/BATA/charge_control_end_threshold   =     80 [%]
+/sys/class/power_supply/BATA/charge_behaviour               = (no data)
 $ sudo tlp-stat -b -- ${gtim} ${bdrv} X_SIMULATE_THRESH_READERR=1 | grep -E "${bata}/charge_(control|behaviour)" | sed -r "s/${bata}/BATA/"
-/sys/class/power_supply/BATA/charge_control_start_threshold = (not available) [%]
-/sys/class/power_supply/BATA/charge_control_end_threshold   = (not available) [%]
+/sys/class/power_supply/BATA/charge_control_start_threshold = (no data) [%]
+/sys/class/power_supply/BATA/charge_control_end_threshold   = (no data) [%]
 /sys/class/power_supply/BATA/charge_behaviour               = [auto] inhibit-charge force-discharge
 $ #

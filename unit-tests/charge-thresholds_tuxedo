@@ -113,6 +113,6 @@ $ sudo tlp-stat -b -- ${gtim} ${bdrv} | grep -E 'BAT0/charge_(control|behaviour)
 /sys/class/power_supply/BAT0/charge_control_start_threshold =     95 [%]
 /sys/class/power_supply/BAT0/charge_control_end_threshold   =    100 [%]
 $ sudo tlp-stat -b -- ${gtim} ${bdrv} X_SIMULATE_THRESH_READERR=1 | grep -E 'BAT0/charge_(control|behaviour)'
-/sys/class/power_supply/BAT0/charge_control_start_threshold = (not available) [%]
-/sys/class/power_supply/BAT0/charge_control_end_threshold   = (not available) [%]
+/sys/class/power_supply/BAT0/charge_control_start_threshold = (no data) [%]
+/sys/class/power_supply/BAT0/charge_control_end_threshold   = (no data) [%]
 $ #

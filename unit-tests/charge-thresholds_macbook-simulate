@@ -1,0 +1,90 @@
+#!/usr/bin/env clitest
+# Test charge thresholds for non-ThinkPads (simulated)
+# Requirements:
+# * Hardware: non-legacy ThinkPad
+# Copyright (c) 2026 Thomas Koch <linrunner at gmx.net>.
+# SPDX-License-Identifier: GPL-2.0-or-later
+#
+$ # +++ Apple Silicon Macbooks ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+$ #
+$ # --- initialize, simulation precautions for the start threshold
+$ sudo tlp start -- ${gtim} START_CHARGE_THRESH_BAT0="60" STOP_CHARGE_THRESH_BAT0="100" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ #
+$ # --- tlp start
+$ sudo tlp start -- START_CHARGE_THRESH_BAT0= STOP_CHARGE_THRESH_BAT0= START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook START_CHARGE_THRESH_BAT0="42" STOP_CHARGE_THRESH_BAT0="80" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook START_CHARGE_THRESH_BAT0="0" STOP_CHARGE_THRESH_BAT0="9" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="9": not specified or invalid (must be 80 or 100). Battery skipped.
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook START_CHARGE_THRESH_BAT0="0" STOP_CHARGE_THRESH_BAT0="101" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="101": not specified or invalid (must be 80 or 100). Battery skipped.
+TLP started
+$ sudo tlp start -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF" START_CHARGE_THRESH_BAT1= STOP_CHARGE_THRESH_BAT1= 2>&1 | sed -r "s/(TLP started).*/\1/"
+TLP started
+$ #
+$ # --- tlp setcharge w/o arguments
+$ sudo tlp setcharge 60 100 > /dev/null 2>&1 # re-initialize
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook START_CHARGE_THRESH_BAT0="77" STOP_CHARGE_THRESH_BAT0="80" X_SOC_CHECK=0
+Setting temporary charge thresholds for battery BAT0:
+  stop  =  80
+  start =  75 (due to hardware constraint)
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook START_CHARGE_THRESH_BAT0="66" STOP_CHARGE_THRESH_BAT0="80" X_SOC_CHECK=0
+Setting temporary charge thresholds for battery BAT0:
+  stop  =  80 (no change)
+  start =  75 (no change)
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook START_CHARGE_THRESH_BAT0="0" STOP_CHARGE_THRESH_BAT0="XYZZY"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="XYZZY": not specified or invalid (must be 80 or 100). Aborted.
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook START_CHARGE_THRESH_BAT0="0" STOP_CHARGE_THRESH_BAT0="42"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="42": not specified or invalid (must be 80 or 100). Aborted.
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook START_CHARGE_THRESH_BAT0="0" STOP_CHARGE_THRESH_BAT0="101"
+Error in configuration at STOP_CHARGE_THRESH_BAT0="101": not specified or invalid (must be 80 or 100). Aborted.
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF"
+Setting temporary charge thresholds for battery BAT0:
+  stop  = 100
+  start = 100 (due to hardware constraint)
+$ sudo tlp setcharge -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook NATACPI_ENABLE=0 START_CHARGE_THRESH_BAT0="DEF" STOP_CHARGE_THRESH_BAT0="DEF"
+Error: charge thresholds are not available; run 'tlp-stat -b' to find out why.
+$ #
+$ # --- tlp setcharge w/ arguments
+$ sudo tlp setcharge 60 100 > /dev/null 2>&1 # re-initialize
+$ sudo tlp setcharge 77 80 -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook X_SOC_CHECK=0
+Setting temporary charge thresholds for battery BAT0:
+  stop  =  80
+  start =  75 (due to hardware constraint)
+$ sudo tlp setcharge 66 80 -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook X_SOC_CHECK=0
+Setting temporary charge thresholds for battery BAT0:
+  stop  =  80 (no change)
+  start =  75 (no change)
+$ sudo tlp setcharge 0 XYZZY -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook
+Error: stop charge threshold (XYZZY) for battery BAT0 is not specified or invalid (must be 80 or 100). Aborted.
+$ sudo tlp setcharge 0 42 -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook
+Error: stop charge threshold (42) for battery BAT0 is not specified or invalid (must be 80 or 100). Aborted.
+$ sudo tlp setcharge 0 101 -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook
+Error: stop charge threshold (101) for battery BAT0 is not specified or invalid (must be 80 or 100). Aborted.
+$ sudo tlp setcharge DEF DEF -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook
+Setting temporary charge thresholds for battery BAT0:
+  stop  = 100
+  start = 100 (due to hardware constraint)
+$ sudo tlp setcharge DEF DEF -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook X_SIMULATE_THRESH_READERR="1"
+Error: could not read current stop charge threshold for battery BAT0. Aborted.
+$ sudo tlp setcharge BAT2 -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook
+Error: battery BAT2 not present.
+$ sudo tlp setcharge 0 3 BAT2 -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook
+Error: battery BAT2 not present.
+$ sudo tlp setcharge XYZZY ABCDE BAT2 -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook
+Error: battery BAT2 not present.
+$ #
+$ # --- tlp-stat
+$ sudo tlp-stat -b -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook X_SIMULATE_THRESH_START=100 | grep -E 'BAT0/charge_control'
+/sys/class/power_supply/BAT0/charge_control_start_threshold           =    100 [%]
+/sys/class/power_supply/BAT0/charge_control_end_threshold             =    100 [%]
+$ sudo tlp-stat -b -- ${gtim} X_SIMULATE_BC_PLUGIN=macbook X_SIMULATE_THRESH_READERR=1 | grep -E 'BAT0/charge_control'
+/sys/class/power_supply/BAT0/charge_control_start_threshold           = (no data) [%]
+/sys/class/power_supply/BAT0/charge_control_end_threshold             = (no data) [%]
+$ #
+$ # --- Reset test machine to configured thresholds
+$ sudo tlp setcharge BAT0 -- ${gtim} > /dev/null 2>&1
+$ #

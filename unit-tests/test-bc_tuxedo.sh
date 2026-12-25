@@ -26,8 +26,8 @@ else
     exit 1
 fi
 
-export bdrv=""
-echo "        # bata=${bata} batb=${batb}" 1>&2
+export gtim=""
+echo "        #  bata=${bata} batb=${batb}" 1>&2
 run_clitest "$spath/charge-thresholds_tuxedo"
 
 # reset test machine to configured thresholds

@@ -116,13 +116,16 @@ $ sudo tlp setcharge XYZZY ABCDE BAT2 -- ${gtim} ${bdrv}
 Error: battery BAT2 not present.
 $ #
 $ # --- tlp-stat
-$ sudo tlp-stat -b -- ${gtim} ${bdrv} | grep -E 'BAT0/charge_(control|behaviour)'
+$ sudo tlp-stat -b -- ${bdrv} | grep -E 'BAT0/charge_control'
 /sys/class/power_supply/BAT0/charge_control_start_threshold =     95 [%]
 /sys/class/power_supply/BAT0/charge_control_end_threshold   =    100 [%]
-$ sudo tlp-stat -b -- ${gtim} ${bdrv} X_SIMULATE_THRESH_READERR=1 | grep -E 'BAT0/charge_(control|behaviour)'
-/sys/class/power_supply/BAT0/charge_control_start_threshold = (not available) [%]
-/sys/class/power_supply/BAT0/charge_control_end_threshold   = (not available) [%]
+$ sudo tlp-stat -b -- ${bdrv} X_SIMULATE_THRESH_START=70 X_SIMULATE_THRESH_STOP=80 | grep -E 'BAT0/charge_control'
+/sys/class/power_supply/BAT0/charge_control_start_threshold =     70 [%]
+/sys/class/power_supply/BAT0/charge_control_end_threshold   =     80 [%]
+$ sudo tlp-stat -b -- ${bdrv} X_SIMULATE_THRESH_READERR=1 | grep -E 'BAT0/charge_control'
+/sys/class/power_supply/BAT0/charge_control_start_threshold = (no data) [%]
+/sys/class/power_supply/BAT0/charge_control_end_threshold   = (no data) [%]
 $ #
 $ # --- Reset test machine to configured thresholds
-$ sudo tlp setcharge BAT0 - ${bdrv} > /dev/null 2>&1
+$ sudo tlp setcharge BAT0 -- ${gtim} > /dev/null 2>&1
 $ #

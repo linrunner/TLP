@@ -99,7 +99,7 @@ $ sudo tlp-stat -b -- ${gtim} ${bdrv} "${bctoff}" | grep "/charge_types"
 $ sudo tlp-stat -b -- ${gtim} ${bdrv} "${bctoff2}" | grep "/charge_types"
 /sys/class/power_supply/BAT0/charge_types                   = [Fast] Standard Long_Life
 $ sudo tlp-stat -b -- ${gtim} ${bdrv} X_SIMULATE_THRESH_READERR=1 | grep "/charge_types"
-/sys/class/power_supply/BAT0/charge_types                   = (read error)
+/sys/class/power_supply/BAT0/charge_types                   = (no data)
 $ # Test machine state (real hardware): threshold disabled
 $ #
 $ sudo tlp setcharge 42 24 BAT2 -- ${gtim} ${bdrv} "${bctoff}"
