@@ -318,7 +318,7 @@ batdrv_write_thresholds () {
 
     local rc=0
     local new_threshs="$new_start $new_stop"
-    write_sysf "$new_threshs" "$_bf_start_stop" || rc=5
+    write_sysf_sim "$new_threshs" "$_bf_start_stop" "${X_SIMULATE_THRESH_WRITEERR:-}" || rc=5
     echo_debug "bat" "batdrv.${_batdrv_plugin}.write_thresholds($1, $2, $3, $4): cfg=$_bt_cfg_bat; new=$new_threshs; rc=$rc" \
         "$(rc2log "$rc")"
     case $verb in

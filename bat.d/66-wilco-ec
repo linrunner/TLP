@@ -407,8 +407,8 @@ batdrv_write_thresholds () {
                 steprc=0
             else
                 case $step in
-                    start) write_sysf "$new_thresh" "$_bf_start" ;;
-                    stop)  write_sysf "$new_thresh" "$_bf_stop"  ;;
+                    start) write_sysf_sim "$new_thresh" "$_bf_start" "${X_SIMULATE_THRESH_WRITEERR:-}" ;;
+                    stop)  write_sysf_sim "$new_thresh" "$_bf_stop" "${X_SIMULATE_THRESH_WRITEERR:-}" ;;
                 esac
                 steprc=$?
             fi

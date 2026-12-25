@@ -31,12 +31,13 @@ readonly BATDRV_RESUME_THRESHOLDS="asus huawei lenovo lg"
 # Sysfile functions
 
 write_thresh_sysf () { #
-    # write string to a threshold sysfile
+    # write string to a threshold sysfile with error simulation
     # $1: target string
     # $2: sysfile
+    # $3: 1=simulate write error
     # rc: 0=ok/1=write error
 
-    write_sysf "$1" "$2" || return 1
+    write_sysf_sim "${1:-}" "${2:-}" "${3:-}" || return 1
 
     # ThinkPad P14s Gen 2 AMD occasionally returns an earlier written value
     # when reading charge_control_end_threshold after a write operation.

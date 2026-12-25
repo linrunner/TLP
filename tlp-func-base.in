@@ -287,10 +287,10 @@ read_sysf () {
     # $1: sysfile
     # $2: default
     # rc: 0=ok/1=error
-    if cat "$1" 2> /dev/null; then
+    if cat "${1:-}" 2> /dev/null; then
         return 0
     else
-        printf "%s" "$2"
+        printf "%s" "${2:-}"
         return 1
     fi
 }
@@ -319,7 +319,7 @@ readable_sysf () {
     # check if sysfile is actually readable
     # $1: file
     # rc: 0=readable/1=read error
-    cat "$1" > /dev/null 2>&1
+    cat "${1:-}" > /dev/null 2>&1
 }
 
 read_sysval () {
@@ -327,14 +327,29 @@ read_sysval () {
     # print '0' if file is non-existent, read fails or content is non-numeric
     # $1: sysfile
     # rc: 0=ok/1=error
-    printf "%d" "$(read_sysf "$1")" 2> /dev/null
+    printf "%d" "$(read_sysf "${1:-}")" 2> /dev/null
 }
 
 write_sysf () { # write string to a sysfile
     # $1: string
     # $2: sysfile
     # rc: 0=ok/1=error
-    { printf '%s\n' "$1" > "$2"; } 2> /dev/null
+    { printf '%s\n' "${1:-}" > "${2:-}"; } 2> /dev/null
+}
+
+write_sysf_sim () { # write string to a sysfile with error simulation
+    # $1: string
+    # $2: sysfile
+    # $3: 1=simulate write error
+    # rc: 0=ok/1=error
+    # local sim_str="${2:-}"
+    local sim_err="${3:-}"
+
+    if [ "$sim_err" = "1" ]; then
+        return 1
+    else
+        { printf '%s\n' "${1:-}" > "${2:-}"; } 2> /dev/null
+    fi
 }
 
 # --- Globbing
