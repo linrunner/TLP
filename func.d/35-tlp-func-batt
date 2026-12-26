@@ -97,7 +97,7 @@ init_batteries_thresholds () {
 setcharge_battery () {
     # apply charge thresholds for a single battery
     # - called from cmdline tlp setcharge/fullcharge/recalibrate
-    # $1: start charge threshold || battery
+    # $1: start charge threshold | battery | "all"
     # $2: stop charge threshold
     # $3: battery
     # rc: 0=ok/
@@ -109,7 +109,7 @@ setcharge_battery () {
     #     6=threshold write discarded by kernel or firmware/
     #     255=no thresh api
 
-    local bat rc start_thresh stop_thresh
+    local bat bats rc start_thresh stop_thresh
     local use_cfg=0
 
     # select battery feature driver
@@ -124,53 +124,64 @@ setcharge_battery () {
     # check params
     case $# in
         0) # no args
-            bat=DEF   # use default(1st) battery
+            bats=DEF # use default(1st) battery
             use_cfg=1 # use configured values
             ;;
 
-        1) # assume $1 is battery
-            bat=$1
+        1) # $1 is battery
+            bats=$1
+            if [ "$(toupper "$bats")" = "ALL" ]; then
+                # process all detected batteries
+                # shellcheck disable=SC2154
+                bats="$_batteries"
+            fi
             use_cfg=1 # use configured values
             ;;
 
-        2) # assume $1,$2 are thresholds
+        2) # $1, $2 are thresholds
             start_thresh=$1
             stop_thresh=$2
-            bat=DEF # use default(1st) battery
+            bats=DEF # use default(1st) battery
             ;;
 
-        3|4) # assume $1,$2 are thresholds, $3 is battery
+        3) # $1, $2 are thresholds, $3 is battery
             start_thresh=$1
             stop_thresh=$2
-            bat=${3:-DEF}
+            bats=${3:-DEF}
             ;;
     esac
 
-    # check bat presence and/or get default(1st) battery
-    if batdrv_select_battery "$bat"; then
-        # battery present -> get configured values if requested
-        if [ $use_cfg -eq 1 ]; then
-            # shellcheck disable=SC2154
-            eval start_thresh="\$START_CHARGE_THRESH_${_bt_cfg_bat}"
-            # shellcheck disable=SC2154
-            eval stop_thresh="\$STOP_CHARGE_THRESH_${_bt_cfg_bat}"
+    # process the selected or all batteries
+    for bat in $bats; do
+        # check bat presence and/or get default(1st) battery
+        if batdrv_select_battery "$bat"; then
+            # battery present -> get configured values if requested
+            if [ $use_cfg -eq 1 ]; then
+                # shellcheck disable=SC2154
+                eval start_thresh="\$START_CHARGE_THRESH_${_bt_cfg_bat}"
+                # shellcheck disable=SC2154
+                eval stop_thresh="\$STOP_CHARGE_THRESH_${_bt_cfg_bat}"
+            fi
+        else
+            # battery not present
+            cecho "Error: battery $bat not present." 1>&2
+            echo_debug "bat" "setcharge_battery.not_present($bat)"
+            return 1
         fi
-    else
-        # battery not present
-        cecho "Error: battery $bat not present." 1>&2
-        echo_debug "bat" "setcharge_battery.not_present($bat)"
-        return 1
-    fi
 
-    # apply thresholds
-    if [ $use_cfg -eq 1 ]; then
-        # from configuration
-        batdrv_write_thresholds "$start_thresh" "$stop_thresh" 2 1; rc=$?
-    else
-        # from command line
-        batdrv_write_thresholds "$start_thresh" "$stop_thresh" 2; rc=$?
-    fi
-    return $rc
+        # apply thresholds
+        if [ $use_cfg -eq 1 ]; then
+            # from configuration
+            batdrv_write_thresholds "$start_thresh" "$stop_thresh" 2 1; rc=$?
+        else
+            # from command line
+            batdrv_write_thresholds "$start_thresh" "$stop_thresh" 2; rc=$?
+        fi
+        # abort on first failure
+        [ $rc = "0" ] || return $rc
+    done
+
+    return 0
 }
 
 chargeonce_battery () {

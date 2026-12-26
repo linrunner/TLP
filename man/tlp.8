@@ -1,4 +1,4 @@
-.TH tlp 8 2026-11-12 "TLP 1.11.0" "Power Management"
+.TH tlp 8 2026-12-26 "TLP 1.12.0" "Power Management"
 .
 .SH NAME
 tlp - apply laptop power saving settings
@@ -49,6 +49,9 @@ next reboot or \fBtlp start\fR is run to resume automatic mode.
 .B setcharge\fR [\fIstart_threshold stop_threshold\fR] [\fIbattery\fR]
 Change battery charge thresholds temporarily.
 If your hardware supports only a stop threshold, set the start value to 0.
+When no threshold values are specified, the configuration is used. Instead
+of a battery name, you can specify \fBall\fR to set the thresholds for all
+batteries with a single command (multi-battery laptops).
 Configured charge thresholds will be restored at the next boot or by using
 \fBtlp setcharge\fR again but without the threshold arguments.
 .
