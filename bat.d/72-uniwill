@@ -358,7 +358,7 @@ batdrv_apply_configured_thresholds () {
 
     local bat stop_thresh
 
-    for bat in BAT0 BAT1; do
+    for bat in $_batteries; do
         if batdrv_select_battery "$bat"; then
             eval stop_thresh="\$STOP_CHARGE_THRESH_${_bt_cfg_bat}"
             batdrv_write_thresholds "DEF" "$stop_thresh" 1 1

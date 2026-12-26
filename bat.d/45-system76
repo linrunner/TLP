@@ -458,7 +458,7 @@ batdrv_apply_configured_thresholds () {
     if batdrv_select_battery "DEF"; then
         eval start_thresh="\$START_CHARGE_THRESH_${_bt_cfg_bat}"
         eval stop_thresh="\$STOP_CHARGE_THRESH_${_bt_cfg_bat}"
-        batdrv_write_thresholds "$start_thresh" "$stop_thresh" 1 1
+        batdrv_write_thresholds "$start_thresh" "$stop_thresh" 1 C
     fi
 
     return 0
