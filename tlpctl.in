@@ -429,4 +429,16 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    ret = 0
+    try:
+        main()
+    except SystemExit as error:
+        # tlpctl and argparse only ever exit with integer codes
+        ret = int(error.code or 0)
+
+    # Skip interpreter finalization: GLib's D-Bus worker thread may still release
+    # a PyGObject-wrapped connection, which crashes if Python is shutting down
+    # (https://gitlab.gnome.org/GNOME/pygobject/-/work_items/773)
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(ret)
