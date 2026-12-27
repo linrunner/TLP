@@ -4,7 +4,7 @@
 
 Make sure you have:
 
-- Followed the appropiate [Installation instructions](https://linrunner.de/tlp/installation)
+- Followed the appropriate [Installation instructions](https://linrunner.de/tlp/installation)
 - Read the [Settings guide](https://linrunner.de/tlp/settings)
 - Carefully checked the [FAQ](https://linrunner.de/tlp/faq)
 - Checked [existing bug reports](https://github.com/linrunner/TLP/issues)
