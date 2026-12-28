@@ -102,10 +102,9 @@ batdrv_init () {
                     [ $done -eq 1 ] && continue
 
                     done=1
-                    if readable_sysf "$bd/$_bn_start" \
-                       && readable_sysf "$bd/$_bn_stop" \
-                       && readable_sysf "$bd/$_bn_dischg"; then
-                        # tp-smapi sysfiles are actually readable
+                    if  [ -f  "$bd/$_bn_start" ] && [ -f  "$bd/$_bn_stop" ] \
+                        && [ -f "$bd/$_bn_dischg" ]; then
+                        # tp-smapi sysfiles exist
                         _tpsmapi=0
                         _bm_read="tpsmapi"
                         _bm_thresh="tpsmapi"

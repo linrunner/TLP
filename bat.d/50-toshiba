@@ -29,7 +29,7 @@ batdrv_init () {
     #       0=thresholds/
     #       32=disabled/
     #       128=no kernel support/
-    #       254=laptop not supported
+    #       254=laptop model incompatible
     #
     # 2. determine method for
     #    reading battery data                   --> retval $_bm_read,
@@ -73,7 +73,7 @@ batdrv_init () {
     _bm_read="natacpi"
     _bm_thresh="none"
     _bm_dischg="none"
-    _bn_stop=""
+    _bn_stop="charge_control_end_threshold"
     _batteries=""
     _bt_def_stop=100
 
@@ -92,18 +92,16 @@ batdrv_init () {
             if [ "${NATACPI_ENABLE:-}" = "0" ]; then
                 # natacpi disabled in configuration --> skip actual detection
                 _natacpi=32
-            elif [ -f "$bd/charge_control_end_threshold" ] && readable_sysf "$bd/charge_control_end_threshold"; then
-                # sysfile for stop threshold exists and is actually readable
+            elif [ -f "$bd/$_bn_stop" ]; then
+                # stop threshold sysfile exists
                 _natacpi=0
                 _bm_thresh="natacpi"
-                _bn_stop="charge_control_end_threshold"
             elif [ "${X_SIMULATE_BC_PLUGIN:-}" = "$_batdrv_plugin" ]; then
                 # simulate api
                 _natacpi=0
                 _bm_thresh="natacpi"
-                _bn_stop="charge_control_end_threshold"
             else
-                # nothing detected
+                # nothing detected --> incompatible model
                 _natacpi=254
             fi
         fi

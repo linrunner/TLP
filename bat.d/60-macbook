@@ -28,7 +28,7 @@ batdrv_init () {
     #       0=thresholds/
     #       32=disabled/
     #       128=no kernel support/
-    #       254=laptop not supported
+    #       254=laptop model incompatible
     #
     # 2. determine method for
     #    reading battery data                   --> retval $_bm_read,
@@ -39,7 +39,7 @@ batdrv_init () {
     # 3. define sysfile basenames for natacpi
     #    start threshold                        --> retval $_bn_start,
     #    stop threshold                         --> retval $_bn_stop,
-    #    discharge                              --> retval $_bn_discharge
+    #    discharge                              --> retval $_bn_dischg
     #
     # 4. determine present batteries
     #    list of batteries (space separated)    --> retval $_batteries;
@@ -76,9 +76,9 @@ batdrv_init () {
     _bm_read="natacpi"
     _bm_thresh="none"
     _bm_dischg="none"
-    _bn_start=""
-    _bn_stop=""
-    _bn_dischg=""
+    _bn_start="charge_control_start_threshold"
+    _bn_stop="charge_control_end_threshold"
+    _bn_dischg="charge_behaviour"
     _batteries=""
     _bt_def_start=100
     _bt_def_stop=100
@@ -106,29 +106,15 @@ batdrv_init () {
                 continue
             fi
 
-            if [ -f "$bd/charge_control_start_threshold" ] \
-                && [ -f "$bd/charge_control_end_threshold" ]; then
+            if [ -f  "$bd/$_bn_start" ] && [ -f "$bd/$_bn_stop" ]; then
                 # threshold sysfiles exist
-                _bn_start="charge_control_start_threshold"
-                _bn_stop="charge_control_end_threshold"
-                _natacpi=254
-            else
-                # nothing detected
-                _natacpi=254
-                continue
-            fi
-
-            if readable_sysf "$bd/$_bn_start" \
-                && readable_sysf "$bd/$_bn_stop"; then
-                # threshold sysfiles are actually readable
                 _natacpi=0
                 _bm_thresh="natacpi"
 
-                if readable_sysf "$bd/charge_behaviour"; then
-                    # sysfile for force-discharge exists and is actually readable
-                    _bm_dischg="natacpi"
-                    _bn_dischg="charge_behaviour"
-                fi
+           else
+                # nothing detected --> laptop model incompatible
+                _natacpi=254
+                continue
             fi
         fi
     done
@@ -142,17 +128,15 @@ batdrv_init () {
     # simulate incompatibilities
     if [ "${X_SIMULATE_MODEL_INCOMPAT:-}" = "1" ]; then
         _bm_thresh="none"
-        _bm_dischg="none"
         _natacpi=254
     elif [ "${X_SIMULATE_KERNEL_INCOMPAT:-}" = "1" ]; then
         _bm_thresh="none"
-        _bm_dischg="none"
         _natacpi=128
     fi
 
     # shellcheck disable=SC2034
     _batdrv_selected=$_batdrv_plugin
-    echo_debug "bat" "batdrv_init.${_batdrv_plugin}: batteries=$_batteries; natacpi=$_natacpi; thresh=$_bm_thresh; bn_start=$_bn_start; bn_stop=$_bn_stop; dischg=$_bm_dischg; bn_dischg=$_bn_dischg" "$LOG_INFO"
+    echo_debug "bat" "batdrv_init.${_batdrv_plugin}: batteries=$_batteries; natacpi=$_natacpi; thresh=$_bm_thresh; bn_start=$_bn_start; bn_stop=$_bn_stop; bn_dischg=$_bn_dischg" "$LOG_INFO"
     return 0
 }
 
@@ -211,9 +195,6 @@ batdrv_select_battery () {
     if [ "$_bm_thresh" = "natacpi" ]; then
         _bf_start="$ACPIBATDIR/$_bat_str/$_bn_start"
         _bf_stop="$ACPIBATDIR/$_bat_str/$_bn_stop"
-    fi
-
-    if [ "$_bm_dischg" = "natacpi" ]; then
         _bf_dischg="$ACPIBATDIR/$_bat_str/$_bn_dischg"
     fi
 
@@ -430,51 +411,12 @@ batdrv_apply_configured_thresholds () {
 }
 
 batdrv_read_force_discharge () {
-    # read and print force-discharge state
-    # $1: 0=api/1=tlp-stat output
-    # global params: $_batdrv_plugin, $_bm_dischg, $_bat_str, $_bf_dischg
-    # out:
-    # - api: 0=off/1=on/"" on error
-    # - tlp-stat: status text/"(not available)" on error
-    # rc: 0=ok/4=read error/255=no api
-    # prerequisite: batdrv_init(), batdrv_select_battery()
+    # function not implemented for Macbooks
+    # global param: $_batdrv_plugin
+    # prerequisite: batdrv_init()
 
-    local rc=0 out=""
-
-    if [ "$_bm_dischg" = "natacpi" ]; then
-        # read state from sysfile
-        if out=$(read_sysf "$_bf_dischg"); then
-            if [ "$1" != "1" ]; then
-                if echo "$out" | grep -q "\[force-discharge\]"; then
-                    out=1
-                else
-                    out=0
-                fi
-            fi
-        else
-            # not readable/non-existent
-            if [ "$1" != "1" ]; then
-                out=""
-            else
-                out="(not available)"
-            fi
-            rc=4
-        fi
-    else
-        # no discharge api
-        if [ "$1" = "1" ]; then
-            out="(not available)"
-        fi
-        rc=255
-    fi
-    printf "%s" "$out"
-
-    if [ "$rc" -gt 0 ]; then
-        # log output in the error case only
-        echo_debug "bat" "batdrv.${_batdrv_plugin}.read_force_discharge($_bat_str): bm_dischg=$_bm_dischg; bf_dischg=$_bf_dischg; out=$out; rc=$rc"
-    fi
-    return $rc
-
+    echo_debug "bat" "batdrv.${_batdrv_plugin}.read_force_discharge.not_implemented"
+    return 255
 }
 
 batdrv_write_force_discharge () {
@@ -578,10 +520,7 @@ batdrv_show_battery_data () {
         if [ "$_bm_thresh" = "natacpi" ]; then
             printf "%-69s = %6s [%%]\n" "$_bf_start" "$(batdrv_read_threshold start 1)"
             printf "%-69s = %6s [%%]\n" "$_bf_stop"  "$(batdrv_read_threshold stop 1)"
-            lf=1
-        fi
-        if [ "$_bm_dischg" = "natacpi" ]; then
-            printf "%-69s = %6s\n" "$_bf_dischg" "$(batdrv_read_force_discharge 1)"
+            printparm "%-69s = ##%s##" "$_bf_dischg" "not available"
             lf=1
         fi
         [ $lf -gt 0 ] && printf "\n"

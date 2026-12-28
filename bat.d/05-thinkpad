@@ -147,8 +147,8 @@ batdrv_init () {
     _bm_read="natacpi"
     _bm_thresh="none"
     _bm_dischg="none"
-    _bn_start=""
-    _bn_stop=""
+    _bn_start="charge_control_start_threshold"
+    _bn_stop="charge_control_end_threshold"
     _bn_dischg="charge_behaviour"
     _batteries=""
     _bt_def_start=96
@@ -172,13 +172,10 @@ batdrv_init () {
                 continue
             fi
 
-            if [ -f "$bd/charge_control_start_threshold" ] \
-                && [ -f "$bd/charge_control_end_threshold" ]; then
+            if [ -f "$bd/$_bn_start" ] && [ -f "$bd/$_bn_stop" ]; then
                 # threshold sysfiles exist (kernel 5.9 and newer)
                 _natacpi=1
                 _bm_thresh="natacpi"
-                _bn_start="charge_control_start_threshold"
-                _bn_stop="charge_control_end_threshold"
 
                 if [ -f "$bd/$_bn_dischg" ] \
                     && grep -q "force-discharge" "$bd/$_bn_dischg" 2> /dev/null \

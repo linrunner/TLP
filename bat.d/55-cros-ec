@@ -42,7 +42,7 @@ batdrv_init () {
     #       1=stop threshold only/
     #       32=disabled/
     #       128=no kernel support/
-    #       254=laptop not supported (incompatible hard- or firmware)
+    #       254=incompatible laptop hard- or firmware
     #
     # 2. determine method for
     #    reading battery data                   --> retval $_bm_read,
@@ -53,7 +53,7 @@ batdrv_init () {
     # 3. define sysfile basenames for natacpi
     #    start threshold                        --> retval $_bn_start,
     #    stop threshold                         --> retval $_bn_stop,
-    #    discharge                              --> retval $_bn_discharge
+    #    discharge                              --> retval $_bn_dischg
     #
     # 4. determine present batteries
     #    list of batteries (space separated)    --> retval $_batteries;
@@ -92,9 +92,9 @@ batdrv_init () {
     _bm_read="natacpi"
     _bm_thresh="none"
     _bm_dischg="none"
-    _bn_start=""
-    _bn_stop=""
-    _bn_dischg=""
+    _bn_start="charge_control_start_threshold"
+    _bn_stop="charge_control_end_threshold"
+    _bn_dischg="charge_behaviour"
     _batteries=""
     _bt_def_start=0
     _bt_def_stop=100
@@ -117,18 +117,15 @@ batdrv_init () {
                 continue
             fi
 
-            if readable_sysf "$bd/charge_control_start_threshold" \
-                && readable_sysf "$bd/charge_control_end_threshold" \
-                && readable_sysf "$bd/charge_behaviour" \
+            if [ -f  "$bd/$_bn_start" ] \
+                && [ -f  "$bd/$_bn_stop" ] \
+                && [ -f  "$bd/$_bn_dischg" ] \
                 && [ "${X_SIMULATE_CROS_ECVER:-}" != "2" ] \
                 && [ "${X_SIMULATE_CROS_ECVER:-}" != "1" ]; then
-                # all sysfiles exist and are actually readable
+                # all sysfiles exist
                 if kernel_version_ge "${BATDRV_CROSCC_MIN_KVER:-}"; then
                     # patched kernel -> EC cmd v3 w/ start and stop threshold
-                    _bn_start="charge_control_start_threshold"
-                    _bn_stop="charge_control_end_threshold"
                     _bm_thresh="natacpi"
-                    _bn_dischg="charge_behaviour"
                     _bm_dischg="natacpi"
                     _natacpi=0
                 else
@@ -139,14 +136,12 @@ batdrv_init () {
                     _natacpi=128
                 fi
             elif [ "${X_SIMULATE_CROS_ECVER:-}" = "2" ] \
-                || [ ! -f "$bd/charge_control_start_threshold" ] \
-                && readable_sysf "$bd/charge_control_end_threshold" \
-                && readable_sysf "$bd/charge_behaviour" \
-                && [ "${X_SIMULATE_CROS_ECVER:-}" != "1" ]; then
+                || [ ! -f "$bd/$_bn_start" ] \
+                    && [ -f "$bd/$_bn_stop" ] \
+                    && [ -f "$bd/$_bn_dischg" ] \
+                    && [ "${X_SIMULATE_CROS_ECVER:-}" != "1" ]; then
                 # patched kernel -> EC cmd v2 w/ stop threshold
-                _bn_stop="charge_control_end_threshold"
                 _bm_thresh="natacpi"
-                _bn_dischg="charge_behaviour"
                 _bm_dischg="natacpi"
                 _natacpi=1
             else

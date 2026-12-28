@@ -28,7 +28,8 @@ batdrv_init () {
     #       0=thresholds/
     #       32=disabled/
     #       128=no kernel support/
-    #       254=laptop not supported
+    #       254=laptop model incompatible
+
     #
     # 2. determine method for
     #    reading battery data                   --> retval $_bm_read,
@@ -73,7 +74,7 @@ batdrv_init () {
     _bm_read="natacpi"
     _bm_thresh="none"
     _bm_dischg="none"
-    _bn_stop=""
+    _bn_stop="charge_control_end_threshold"
     _batteries=""
     _bt_def_stop=100
 
@@ -92,7 +93,7 @@ batdrv_init () {
             if [ "${NATACPI_ENABLE:-}" = "0" ]; then
                 # natacpi disabled in configuration --> skip actual detection
                 _natacpi=32
-            elif [ -f "$bd/charge_control_end_threshold" ]; then
+            elif [ -f "$bd/$_bn_stop" ]; then
                 # sysfile for stop threshold exists
                 # note: the threshold value cannot be read from the ASUS hardware.
                 #   starting with 7.1 the kernel returns -ENODATA "No data available"
@@ -102,12 +103,10 @@ batdrv_init () {
                 #   https://github.com/torvalds/linux/commit/186bf9031666602d61b40832181b6b6fdc3ba4dc
                 _natacpi=0
                 _bm_thresh="natacpi"
-                _bn_stop="charge_control_end_threshold"
             elif [ "${X_SIMULATE_BC_PLUGIN:-}" = "$_batdrv_plugin" ]; then
                 # simulate api
                 _natacpi=0
                 _bm_thresh="natacpi"
-                _bn_stop="charge_control_end_threshold"
             else
                 # nothing detected
                 _natacpi=254

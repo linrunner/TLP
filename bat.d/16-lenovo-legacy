@@ -24,7 +24,7 @@ batdrv_init () {
     #       0=thresholds/
     #       32=disabled/
     #       128=no kernel support/
-    #       254=laptop not supported
+    #       254=laptop model incompatible
     #
     # 2. determine method for
     #    reading battery data                   --> retval $_bm_read,
@@ -100,8 +100,8 @@ batdrv_init () {
     elif [ "${X_SIMULATE_KERNEL_INCOMPAT:-}" = "1" ]; then
         # simulate kernel incompatibility --> skip actual detection
         _natacpi=128
-    elif [ -f "$BATDRV_LENOVO_CMODE" ] && readable_sysf "$BATDRV_LENOVO_CMODE"; then
-        # conservation_mode sysfile exists and is actually readable
+    elif [ -f "$BATDRV_LENOVO_CMODE" ]; then
+        # conservation_mode sysfile exists
         _natacpi=0
         _bm_thresh="natacpi"
         _bf_stop="$BATDRV_LENOVO_CMODE"
@@ -111,7 +111,7 @@ batdrv_init () {
         _bm_thresh="natacpi"
         _bf_stop="$BATDRV_LENOVO_CMODE"
     else
-        # conservation_mode sysfile not present -> laptop not supported
+        # conservation_mode sysfile not present -> incompatible model
         _natacpi=254
     fi
 

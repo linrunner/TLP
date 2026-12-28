@@ -30,7 +30,7 @@ batdrv_init () {
     #       0=thresholds/
     #       32=disabled/
     #       128=no kernel support/
-    #       254=laptop not supported
+    #       254=laptop model incompatible
     #
     # 2. determine method for
     #    reading battery data                   --> retval $_bm_read,
@@ -73,9 +73,9 @@ batdrv_init () {
     _bm_read="natacpi"
     _bm_thresh="none"
     _bm_dischg="none"
+    _bf_stop="$BATDRV_SAMSUNG_BLE"
     _batteries=""
     _bt_cfg_bat="BAT0" # all batteries share the BAT0 config parameter
-    _bf_stop=""
     _bt_def_stop=0
 
     # iterate batteries
@@ -104,16 +104,14 @@ batdrv_init () {
     elif [ "${X_SIMULATE_KERNEL_INCOMPAT:-}" = "1" ]; then
         # simulate kernel incompatibility --> skip actual detection
         _natacpi=128
-    elif [ -f "$BATDRV_SAMSUNG_BLE" ] && readable_sysf "$BATDRV_SAMSUNG_BLE"; then
-        # sysfile exists and is actually readable
+    elif [ -f "$_bf_stop" ]; then
+        # battery life extender sysfile exists
         _natacpi=0
         _bm_thresh="natacpi"
-        _bf_stop="$BATDRV_SAMSUNG_BLE"
     elif [ "${X_SIMULATE_BC_PLUGIN:-}" = "$_batdrv_plugin" ]; then
         # simulate api
         _natacpi=0
         _bm_thresh="natacpi"
-        _bf_stop="$BATDRV_SAMSUNG_BLE"
     else
         # nothing detected
         _natacpi=254

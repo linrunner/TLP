@@ -35,7 +35,7 @@ batdrv_init () {
     #       0=thresholds/
     #       32=disabled/
     #       128=no kernel support/
-    #       254=laptop not supported
+    #       254=laptop model incompatible
     #
     # 2. determine method for
     #    reading battery data                   --> retval $_bm_read,
@@ -84,6 +84,9 @@ batdrv_init () {
     _bm_read="natacpi"
     _bm_thresh="none"
     _bm_dischg="none"
+    _bn_start="charge_control_start_threshold"
+    _bn_stop="charge_control_end_threshold"
+    _bn_chtype="charge_type"
     _bf_start=""
     _bf_stop=""
     _bf_chtype=""
@@ -119,12 +122,11 @@ batdrv_init () {
     else
         sysf="$ACPIBATDIR/wilco-charger"
         if [ "$_batdrv_sim" = "1" ] \
-            || { readable_sysf "$sysf/charge_control_start_threshold" \
-                && readable_sysf "$sysf/charge_control_end_threshold"; }; then
-            # threshold sysfiles exist and are actually readable
-            _bf_start="$sysf/charge_control_start_threshold"
-            _bf_stop="$sysf/charge_control_end_threshold"
-            _bf_chtype="$sysf/charge_type"
+            || { [ -f "$sysf/$_bn_start" ] && [ -f "$sysf/$_bn_stop" ]; }; then
+            # threshold sysfiles exist
+            _bf_start="$sysf/$_bn_start"
+            _bf_stop="$sysf/$_bn_stop"
+            _bf_chtype="$sysf/$_bn_chtype"
             _bm_thresh="natacpi"
             _natacpi=0
         else
@@ -135,7 +137,7 @@ batdrv_init () {
 
     # shellcheck disable=SC2034
     _batdrv_selected=$_batdrv_plugin
-    echo_debug "bat" "batdrv_init.${_batdrv_plugin}: batteries=$_batteries; natacpi=$_natacpi; thresh=$_bm_thresh; bf_start=$_bf_start; bf_stop=$_bf_stop; bf_chtype=$_bf_chtype; dischg=$_bm_dischg" "$LOG_INFO"
+    echo_debug "bat" "batdrv_init.${_batdrv_plugin}: batteries=$_batteries; natacpi=$_natacpi; thresh=$_bm_thresh; bf_start=$_bf_start; bf_stop=$_bf_stop; bf_chtype=$_bf_chtype" "$LOG_INFO"
     return 0
 }
 

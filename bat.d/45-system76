@@ -29,7 +29,7 @@ batdrv_init () {
     #       0=thresholds/
     #       32=disabled/
     #       128=no kernel support/
-    #       254=laptop not supported
+    #       254=laptop model incompatible
     #
     # 2. determine method for
     #    reading battery data                   --> retval $_bm_read,
@@ -114,8 +114,7 @@ batdrv_init () {
                 continue
             fi
 
-            if readable_sysf "$bd/$_bn_start" \
-                && readable_sysf "$bd/$_bn_stop"; then
+            if [ -f "$bd/$_bn_start" ] && [ -f "$bd/$_bn_stop" ]; then
                 # threshold sysfiles are actually readable
                 _natacpi=0
                 _bm_thresh="natacpi"

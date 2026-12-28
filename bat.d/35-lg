@@ -31,7 +31,7 @@ batdrv_init () {
     #       0=thresholds/
     #       32=disabled/
     #       128=no kernel support/
-    #       254=laptop not supported
+    #       254=laptop model incompatible
     #
     # 2. determine method for
     #    reading battery data                   --> retval $_bm_read,
@@ -74,9 +74,9 @@ batdrv_init () {
     _bm_read="natacpi"
     _bm_thresh="none"
     _bm_dischg="none"
+    _bn_stop="charge_control_end_threshold"
     _batteries=""
     _bt_cfg_bat="BAT0" # all batteries share the BAT0 config parameter
-    _bf_stop=""
     _bt_def_stop=100
 
     # iterate batteries
@@ -100,17 +100,17 @@ batdrv_init () {
             elif [ "${X_SIMULATE_KERNEL_INCOMPAT:-}" = "1" ]; then
                 # simulate kernel incompatibility --> skip actual detection
                 _natacpi=128
-            elif [ -f "$bd/charge_control_end_threshold" ]; then
+            elif [ -f "$bd/$_bn_stop" ]; then
                 # sysfile for threshold exists (kernel 5.18 and newer)
-                if sp="$(read_sysf "$bd/charge_control_end_threshold")"; then
+                if sp="$(read_sysf "$bd/$_bn_stop")"; then
                     # sysfile is actually readable
                     if [ "$sp" != "0" ]; then
                         # threshold is non-zero
                         _natacpi=0
                         _bm_thresh="natacpi"
-                        _bn_stop="charge_control_end_threshold"
                     else
-                        # zero means laptop not supported via the kernel driver
+                        # zero means model not supported via the kernel driver
+                        # --> incompatible model
                         _natacpi=254
                     fi
                 fi
@@ -118,7 +118,6 @@ batdrv_init () {
                 # simulate api
                 _natacpi=0
                 _bm_thresh="natacpi"
-                _bn_stop="charge_control_end_threshold"
             fi
         fi
     done
@@ -131,7 +130,7 @@ batdrv_init () {
 
     # shellcheck disable=SC2034
     _batdrv_selected=$_batdrv_plugin
-    echo_debug "bat" "batdrv_init.${_batdrv_plugin}: batteries=$_batteries; natacpi=$_natacpi; thresh=$_bm_thresh; bf_stop=$_bf_stop"
+    echo_debug "bat" "batdrv_init.${_batdrv_plugin}: batteries=$_batteries; natacpi=$_natacpi; thresh=$_bm_thresh; bn_stop=$_bn_stop"
     return 0
 }
 
@@ -148,6 +147,7 @@ batdrv_select_battery () {
     # defaults
     _bat_str=""   # no bat
     _bd_read=""   # no directory
+    _bf_stop=""
 
     local bat="$1"
 

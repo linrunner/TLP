@@ -34,7 +34,7 @@ batdrv_init () {
     #       0=thresholds/
     #       32=disabled/
     #       128=kernel too old/
-    #       254=incompatible model
+    #       254=laptop model incompatible
     #
     # 2. determine method for
     #    reading battery data                   --> retval $_bm_read,
@@ -45,7 +45,6 @@ batdrv_init () {
     # 3. define sysfile basenames for natacpi
     #    start threshold                        --> retval $_bn_start,
     #    stop threshold                         --> retval $_bn_stop,
-    #    discharge                              --> retval $_bn_discharge
     #    charge type (Dell specific)            --> retval $_bn_chtype
     #
     # 4. determine present batteries
@@ -84,10 +83,9 @@ batdrv_init () {
     _bm_read="natacpi"
     _bm_thresh="none"
     _bm_dischg="none"
-    _bn_start=""
-    _bn_stop=""
-    _bn_dischg=""
-    _bn_chtype=""
+    _bn_start="charge_control_start_threshold"
+    _bn_stop="charge_control_end_threshold"
+    _bn_chtype="charge_types"
     _batteries=""
     _bt_def_start=95
     _bt_def_stop=100
@@ -110,12 +108,8 @@ batdrv_init () {
                 continue
             fi
 
-            if readable_sysf "$bd/charge_control_start_threshold" \
-               && readable_sysf "$bd/charge_control_end_threshold" ; then
-               # threshold sysfiles exist and are actually readable
-                _bn_start="charge_control_start_threshold"
-                _bn_stop="charge_control_end_threshold"
-                _bn_chtype="charge_types"
+            if [ -f "$bd/$_bn_start" ] && [ -f "$bd/$_bn_stop" ]; then
+               # threshold sysfiles exist
                 _bm_thresh="natacpi"
                 _natacpi=0
             else
@@ -147,14 +141,14 @@ batdrv_init () {
 
     # shellcheck disable=SC2034
     _batdrv_selected=$_batdrv_plugin
-    echo_debug "bat" "batdrv_init.${_batdrv_plugin}: batteries=$_batteries; natacpi=$_natacpi; thresh=$_bm_thresh; bn_start=$_bn_start; bn_stop=$_bn_stop; bn_chtype=$_bn_chtype; dischg=$_bm_dischg; bn_dischg=$_bn_dischg" "$LOG_INFO"
+    echo_debug "bat" "batdrv_init.${_batdrv_plugin}: batteries=$_batteries; natacpi=$_natacpi; thresh=$_bm_thresh; bn_start=$_bn_start; bn_stop=$_bn_stop; bn_chtype=$_bn_chtype" "$LOG_INFO"
     return 0
 }
 
 batdrv_select_battery () {
     # determine battery acpidir and sysfiles
     # $1: BAT0/BAT1/DEF
-    # global params: $_batdrv_plugin, $_batteries, $_bn_start, $_bn_stop, $_bn_dischg
+    # global params: $_batdrv_plugin, $_batteries, $_bn_start, $_bn_stop
     # rc: 0=bat exists/1=bat non-existent
     # retval: $_bat_str:    BAT0/BAT1/<other>;
     #         $_bt_cfg_bat: config suffix (BAT0/BAT1);

@@ -29,7 +29,7 @@ batdrv_init () {
     #       0=thresholds/
     #       32=disabled/
     #       128=no kernel support/
-    #       254=laptop not supported
+    #       254=laptop model incompatible
     #
     # 2. determine method for
     #    reading battery data                   --> retval $_bm_read,
@@ -72,6 +72,7 @@ batdrv_init () {
     _bm_read="natacpi"
     _bm_thresh="none"
     _bm_dischg="none"
+    _bf_start_stop="$BATDRV_HUAWEI_THRESH"
     _batteries=""
     _bt_def_start=0
     _bt_def_stop=100
@@ -102,16 +103,14 @@ batdrv_init () {
     elif [ "${X_SIMULATE_KERNEL_INCOMPAT:-}" = "1" ]; then
         # simulate kernel incompatibility --> skip actual detection
         _natacpi=128
-    elif [ -f "$BATDRV_HUAWEI_THRESH" ] && readable_sysf "$BATDRV_HUAWEI_THRESH"; then
-        # sysfile exists and is actually readable
+    elif [ -f "$_bf_start_stop" ]; then
+        # threshold sysfile exists
         _natacpi=0
         _bm_thresh="natacpi"
-        _bf_start_stop="$BATDRV_HUAWEI_THRESH"
     elif [ "${X_SIMULATE_BC_PLUGIN:-}" = "$_batdrv_plugin" ]; then
         # simulate api
         _natacpi=0
         _bm_thresh="natacpi"
-        _bf_start_stop="$BATDRV_HUAWEI_THRESH"
     else
         # nothing detected
         _natacpi=254

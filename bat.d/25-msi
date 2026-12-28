@@ -28,7 +28,7 @@ batdrv_init () {
     #       0=thresholds/
     #       32=disabled/
     #       128=no kernel support/
-    #       254=laptop not supported
+    #       254=laptop model incompatible
     #
     # 2. determine method for
     #    reading battery data                   --> retval $_bm_read,
@@ -74,8 +74,8 @@ batdrv_init () {
     _bm_read="natacpi"
     _bm_thresh="none"
     _bm_dischg="none"
-    _bn_start=""
-    _bn_stop=""
+    _bn_start="charge_control_start_threshold"
+    _bn_stop="charge_control_end_threshold"
     _batteries=""
     # vendor defaults
     _bt_def_start=90
@@ -99,23 +99,14 @@ batdrv_init () {
                 continue
             fi
 
-            if [ -f "$bd/charge_control_start_threshold" ] \
-                && [ -f "$bd/charge_control_end_threshold" ]; then
+            if [ -f "$bd/$_bn_start" ] && [ -f "$bd/$_bn_stop" ]; then
                 # threshold sysfiles exist
-                _bn_start="charge_control_start_threshold"
-                _bn_stop="charge_control_end_threshold"
-                _natacpi=254
+                _natacpi=0
+                _bm_thresh="natacpi"
             else
                 # nothing detected
                 _natacpi=254
                 continue
-            fi
-
-            if readable_sysf "$bd/$_bn_start" \
-                && readable_sysf "$bd/$_bn_stop"; then
-                # threshold sysfiles are actually readable
-                _natacpi=0
-                _bm_thresh="natacpi"
             fi
         fi
     done
