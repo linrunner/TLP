@@ -55,8 +55,10 @@ readonly TPACPID=/sys/devices/platform/thinkpad_acpi
 
 readonly RE_PARAM='^[A-Z_]+[0-9]*=[][0-9a-zA-Z _.:-]*$'
 
-# power supplies: ignore MacBook Pro 2017 sbs-charger, ThinkPad X13s ARM qcom-battmgr-ac, hid devices, game controllers
-readonly RE_PS_IGNORE='sbs-charger|qcom-battmgr-ac|hidpp_battery|hid-|controller-battery-|controller_battery_'
+# power supply devices ignored by name regex:
+# - MacBook Pro 2017 sbs-charger
+# - ThinkPad X13s ARM qcom-battmgr-ac
+readonly RE_PS_IGNORE='sbs-charger|qcom-battmgr-ac'
 
 readonly DEBUG_TAGS_ALL="arg bat cfg disk lock nm path pm ps rf run sysfs udev usb"
 
@@ -945,7 +947,7 @@ get_sys_power_supply () {
         # -f $psrc/type not necessary - read_sysf() handles this
         psrc_name="${psrc##*/}"
 
-        # ignore atypical power supplies and batteries
+        # ignore atypical power supplies and batteries by device name
         printf '%s\n' "$psrc_name" | grep -E -q "$RE_PS_IGNORE" && continue
 
         case "$(read_sysf "$psrc/type")" in
@@ -954,7 +956,7 @@ get_sys_power_supply () {
                 _psdev="${_psdev:-$psrc}"
                 # if configured, skip device to ignore incorrect AC status
                 if wordinlist "AC" "$ps_ignore"; then
-                    echo_debug "ps" "get_sys_power_supply(${psrc_name}).ac_ignored: syspwr=$_syspwr; dev=$_psdev"
+                    echo_debug "ps" "get_sys_power_supply(${psrc_name}).ac_ignored_config: syspwr=$_syspwr; dev=$_psdev"
                     continue
                 fi
 
@@ -978,7 +980,7 @@ get_sys_power_supply () {
 
                 # if configured, skip device to ignore incorrect USB status
                 if wordinlist "USB" "$ps_ignore"; then
-                    echo_debug "ps" "get_sys_power_supply(${psrc_name}).usb_ignored: syspwr=$_syspwr; dev=$_psdev"
+                    echo_debug "ps" "get_sys_power_supply(${psrc_name}).usb_ignored_config: syspwr=$_syspwr; dev=$_psdev"
                     continue
                 fi
 
@@ -1004,9 +1006,16 @@ get_sys_power_supply () {
             Battery)
                 # battery detected
                 _psdev="${_psdev:-$psrc}"
+
+                # ignore batteries of input peripherals and game controllers
+                if grep -qs 'Device' "$psrc/scope" 2> /dev/null; then
+                    echo_debug "ps" "get_sys_power_supply(${psrc_name}).bat_ignored_scope: syspwr=$_syspwr"
+                    continue
+                fi
+
                 # if configured, skip device to ignore incorrect battery status
                 if wordinlist "BAT" "$ps_ignore"; then
-                    echo_debug "ps" "get_sys_power_supply(${psrc_name}).bat_ignored: syspwr=$_syspwr"
+                    echo_debug "ps" "get_sys_power_supply(${psrc_name}).bat_ignored_config: syspwr=$_syspwr"
                     continue
                 fi
 
