@@ -1079,6 +1079,7 @@ if [ "$show_psup" = "1" ]; then
         # shellcheck disable=SC2063
         printparm "%s: ##%s##" "$ps/type" _
         printparm "%s: ##%s##" "$ps/usb_type" _
+        printparm "%s: ##%s##" "$ps/scope" _
         printparm "%s: ##%s##" "$ps/present" _
         printparm "%s: ##%s##" "$ps/online" _
         printparm "%s: ##%s##" "$ps/capacity" _
