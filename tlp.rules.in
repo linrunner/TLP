@@ -6,8 +6,8 @@
 # handle power source events:
 # - AC/Mains charger
 ACTION=="change", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="Mains", RUN+="@TLP_SBIN@/tlp auto %k"
-# - Battery (ignore input device batteries identified by device name "hidpp_battery*")
-ACTION=="change", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="Battery", KERNEL!="hidpp_battery*", RUN+="@TLP_SBIN@/tlp auto %k"
+# - Battery (ignore batteries of connected devices, including input devices)
+ACTION=="change", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="Battery", ENV{POWER_SUPPLY_SCOPE}!="Device", RUN+="@TLP_SBIN@/tlp auto %k"
 # - USB-C charger (ignore invalid transient states identified by charge_type "Unknown")
 ACTION=="change", SUBSYSTEM=="power_supply", ENV{POWER_SUPPLY_TYPE}=="USB", ENV{POWER_SUPPLY_CHARGE_TYPE}!="Unknown", RUN+="@TLP_SBIN@/tlp auto %k"
 
