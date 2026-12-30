@@ -1,4 +1,4 @@
-.TH tlpctl 1 2026-11-12 "TLP 1.11.0" "Power Management"
+.TH tlpctl 1 2026-11-12 "TLP 1.12.0" "Power Management"
 .
 .SH NAME
 tlpctl \- control TLP profiles
@@ -61,19 +61,29 @@ Reason for the profile hold (default: second and remaining words of the \fIcomma
 .BR \-i ", " \-\-appid " " \fIappid\fR
 Application identifier for the hold (default: first word of \fIcommand\fR).
 .TP
-Holds are automatically released, returning to the user's selected profile, when:
+You can create multiple holds. They are managed like a pushdown stack, with the top one taking effect.
+.TP
+Holds are automatically released when:
 .IP \(bu 3
 The holding command exits
 .IP \(bu 3
-The user manually changes the profile (with \fBtlpctl set\fR)
-.IP \(bu 3
 The application explicitly releases the hold
 .TP
-Multiple holds can be active simultaneously.
+After release, the system returns to the user's selected profile or to the hold stack entry below.
+.TP
+User-initiated profile changes cause all holds to be released simultaneously:
+.IP \(bu 3
+A mouse click on the desktop
+.IP \(bu 3
+The \fBtlpctl set <profile>\fR command
+.IP \(bu 3
+The \fBtlp <profile>\fR or \fBtlp start\fR command
+.IP \(bu 3
+Removing or connecting the charger (as long as automatic switching is enabled)
 .RE
 .TP
 .B list-holds
-List current TLP profile holds (from launch command), showing the profile name,
+List current TLP profile holds created by \fBlaunch\fR, showing the profile name,
 application ID, and reason for each hold.
 .
 .SS Diagnostics and Debugging
