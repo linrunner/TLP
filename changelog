@@ -21,6 +21,9 @@ please refer to: https://linrunner.de/tlp/developers/packaging.html
     Battery Care:
     - ASUS laptops and Huawei MateBooks: prevent accidental activation
       of plugins on the wrong hardware (Issue #916)
+    Profiles:
+    - To prevent accidental profile changes, exclude all types of
+      peripheral batteries when detecting power sources (Issue #922)
 
 +++ 1.11.0 --- 12.11.2026 +++
 
