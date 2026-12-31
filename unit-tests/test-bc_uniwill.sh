@@ -26,8 +26,8 @@ else
     exit 1
 fi
 
-export gtim=""
-echo "        # bata=${bata} batb=${batb}" 1>&2
+export gtim="NONE"
+echo "        # ${gtim} bata=${bata} batb=${batb}" 1>&2
 run_clitest "$spath/charge-thresholds_uniwill"
 
 # reset test machine to configured thresholds

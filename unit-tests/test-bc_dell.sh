@@ -20,7 +20,7 @@ if ! bat_present BAT0; then
     exit 1
 fi
 
-export gtim=""
+export gtim="NONE"
 echo "        # ${gtim} bat=BAT0" 1>&2
 run_clitest "$spath/charge-thresholds_dell"
 
