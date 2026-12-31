@@ -2,7 +2,11 @@ tlp (1.12.0~alpha.0-1) unstable; urgency=medium
 
   * New upstream version 1.12.0-alpha.0
 
- -- Thomas Koch <linrunner@gmx.net>  Thu, 19 Nov 2026 14:00:42 +0100
+  [ Thomas Koch ]
+  * Add dependency on libglib2.0-bin (Closes: #1152414)
+  * debian/copyright: update copyright years
+
+ -- Thomas Koch <linrunner@gmx.net>  Thu, 31 Dec 2026 18:29:42 +0100
 
 tlp (1.11.0-1) unstable; urgency=medium
 
