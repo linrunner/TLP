@@ -5,7 +5,7 @@
 # Requires the ideapad_laptop driver as of kernel 6.17 providing
 # /sys/class/power_supply/BAT[01]/charge_types: Standard [Long_Life]
 #
-# Copyright (c) 2026 Thomas Koch <linrunner at gmx.net> and others.
+# Copyright (c) 2027 Thomas Koch <linrunner at gmx.net> and others.
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 # Needs: tlp-func-base, 35-tlp-func-batt, tlp-func-stat

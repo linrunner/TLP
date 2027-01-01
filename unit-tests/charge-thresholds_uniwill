@@ -4,7 +4,7 @@
 # * Hardware: laptop based on a Uniwill barebone with charge limit support
 #   (e.g. SLIMBOOK Executive 13th Gen Intel)
 # * Software: kernel module uniwill_laptop (mainline, Linux 6.19 or higher)
-# Copyright (c) 2026 Thomas Koch <linrunner at gmx.net> and others.
+# Copyright (c) 2027 Thomas Koch <linrunner at gmx.net> and others.
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 $ # +++ Uniwill laptops ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

@@ -5,7 +5,7 @@
 # Requires the ideapad_laptop driver as of kernel 4.14 providing
 # /sys/bus/platform/drivers/ideapad_acpi/VPC2004:00/conservation_mode
 #
-# Copyright (c) 2026 Thomas Koch <linrunner at gmx.net> and others.
+# Copyright (c) 2027 Thomas Koch <linrunner at gmx.net> and others.
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 # Needs: tlp-func-base, 35-tlp-func-batt, tlp-func-stat

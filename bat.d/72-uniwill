@@ -6,7 +6,7 @@
 # This is only exposed by the driver for models where the charge limit is known to work;
 # models using charging profiles instead are left to other plugins.
 #
-# Copyright (c) 2026 Thomas Koch <linrunner at gmx.net> and others.
+# Copyright (c) 2027 Thomas Koch <linrunner at gmx.net> and others.
 # SPDX-License-Identifier: GPL-2.0-or-later
 
 # Needs: tlp-func-base, 35-tlp-func-batt, tlp-func-stat

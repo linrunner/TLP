@@ -3,7 +3,7 @@
 # Requirements:
 # * Hardware: Lenovo Laptop - Non-ThinkPad or ThinkBook series OR simulation
 # * Software: kernel module ideapad_laptop (Linux 6.17+)
-# Copyright (c) 2026 Thomas Koch <linrunner at gmx.net>.
+# Copyright (c) 2027 Thomas Koch <linrunner at gmx.net>.
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 $ # +++ Lenovo ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

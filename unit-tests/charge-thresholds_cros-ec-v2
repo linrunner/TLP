@@ -5,7 +5,7 @@
 # * Software:
 #   - chrultrabook/coreboot custom UEFI firmware mod
 #   - kernel module cros_charge-control (Linux 6.12.8/6.13+)
-# Copyright (c) 2026 Thomas Koch <linrunner at gmx.net>.
+# Copyright (c) 2027 Thomas Koch <linrunner at gmx.net>.
 # SPDX-License-Identifier: GPL-2.0-or-later
 #
 $ # +++ ChromeOS EC (cmd v2) laptops +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
